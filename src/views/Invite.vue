@@ -12,6 +12,7 @@ const code = computed(() => String(route.params.code || '').toUpperCase().trim()
 
 const inviterName = ref<string | null>(null)
 const inviterAvatar = ref<string | null>(null)
+const serverRewardLine = ref<string | null>(null)
 const notFound = ref(false)
 const loading = ref(true)
 
@@ -39,9 +40,11 @@ async function loadInviter() {
       const data = await res.json() as {
         inviter_name: string | null
         inviter_avatar_url: string | null
+        reward_line?: string
       }
       inviterName.value = data.inviter_name
       inviterAvatar.value = data.inviter_avatar_url
+      serverRewardLine.value = data.reward_line ?? null
     }
   } catch {
     notFound.value = true
@@ -110,8 +113,8 @@ const sub = computed(() => {
 
 const rewardLine = computed(() => {
   if (notFound.value || !inviterName.value) return null
-  const first = inviterName.value.split(' ')[0]
-  return `Sign up with this link and you'll get 2 weeks of Pro, free — courtesy of ${first}.`
+  // Worded on the server from referral_config, so it says what is really granted.
+  return serverRewardLine.value
 })
 
 onMounted(() => {

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getAdminClient } from '../_lib/supabase.js';
+import { getReferralTerms, rewardSentence } from '../_lib/referral.js';
 
 // GET /api/invite/<code>
 //
@@ -38,12 +39,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
 
+    const terms = await getReferralTerms(supabase);
+
     // Cache for 5 minutes — code → name binding is stable.
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=60');
     res.status(200).json({
       code,
       inviter_name: (data as { inviter_name: string | null }).inviter_name,
       inviter_avatar_url: (data as { inviter_avatar_url: string | null }).inviter_avatar_url,
+      reward_line: rewardSentence(terms),
     });
   } catch (e) {
     console.error('invite lookup exception:', e);

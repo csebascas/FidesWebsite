@@ -6,7 +6,7 @@ const routes = [
     path: '/',
     component: Home,
     meta: {
-      title: 'Fides — The Duolingo of Catholicism',
+      title: 'Fides — Learn the Catholic faith in 5 minutes a day',
       description: 'Learn the Catholic faith in 5 minutes a day. 200+ lessons across 7 pillars of Catholic theology.',
     },
   },
@@ -39,7 +39,7 @@ const routes = [
     component: () => import('../views/Invite.vue'),
     meta: {
       title: 'You\'ve been invited to Fides',
-      description: 'You\'ve been invited to Fides. Sign up with this link to get 2 weeks of Pro, free.',
+      description: 'You\'ve been invited to Fides, a Catholic app for daily theology and prayer.',
     },
   },
   {
@@ -183,7 +183,7 @@ router.beforeEach(async (to, _from, next) => {
 })
 
 router.afterEach((to) => {
-  const title = (to.meta.title as string) || 'Fides — The Duolingo of Catholicism'
+  const title = (to.meta.title as string) || 'Fides — Learn the Catholic faith in 5 minutes a day'
   const description = (to.meta.description as string) || 'Learn the Catholic faith in 5 minutes a day.'
 
   document.title = title
