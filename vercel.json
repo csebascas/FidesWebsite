@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/i/:code",
-      "destination": "/api/invite-page?code=:code"
+      "destination": "/api/invite/:code?page=1"
     },
     {
       "source": "/((?!api/|\\.well-known/).*)",
