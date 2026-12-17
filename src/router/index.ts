@@ -35,6 +35,22 @@ const routes = [
     },
   },
   {
+    path: '/open',
+    component: () => import('../views/Open.vue'),
+    meta: {
+      title: 'Open Fides',
+      description: 'Open the Fides app.',
+    },
+  },
+  {
+    path: '/unsubscribe',
+    component: () => import('../views/Unsubscribe.vue'),
+    meta: {
+      title: 'Email settings — Fides',
+      description: 'Stop optional Fides emails.',
+    },
+  },
+  {
     path: '/i/:code',
     component: () => import('../views/Invite.vue'),
     meta: {
