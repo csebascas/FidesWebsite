@@ -52,6 +52,14 @@
     <!-- Invites: funnel, codes, partner money -->
     <div class="section rise" style="--i: 3" v-if="inv">
       <h2 class="section-title">Invites, last 30 days</h2>
+      <div class="gift-row">
+        <span>Friend invites get</span>
+        <input v-model="giftDays" class="gift-input" inputmode="numeric" aria-label="Days of Pro for friend invites" />
+        <span>days of Pro.</span>
+        <button class="gift-save" :disabled="giftSaving || !giftChanged" @click="saveGiftDays">{{ giftSaving ? 'Saving' : 'Save' }}</button>
+        <span class="gift-msg" v-if="giftMsg">{{ giftMsg }}</span>
+      </div>
+      <p class="note">Takes effect for new invites right away, no app update. Partner codes get 14 days unless you set their own on the Creators page.</p>
       <div class="funnel">
         <div v-for="(st, i) in funnelSteps" :key="st.key" class="fstep">
           <span class="n" :class="{ gold: i === funnelSteps.length - 1 }">{{ st.value ?? '—' }}</span>
@@ -221,6 +229,65 @@ function copyLink() {
 
 const inv = computed<any>(() => data.value.invites ?? null)
 
+// Friend gift length lives in app_config 'referral_config' (base_days).
+// The app's Pro screen, the invite page and the server grant all read it.
+const giftConfig = ref<Record<string, unknown> | null>(null)
+const giftSaved = ref('')
+const giftDays = ref('')
+const giftSaving = ref(false)
+const giftMsg = ref('')
+const giftChanged = computed(() => giftDays.value.trim() !== giftSaved.value)
+
+async function adminRpc(body: Record<string, unknown>) {
+  const res = await fetch('/api/admin/rpc', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || String(res.status))
+  return json
+}
+
+async function loadGiftDays() {
+  try {
+    const { data: rows } = await adminRpc({ action: 'select', table: 'app_config', select: 'key,value', match: { key: 'referral_config' }, limit: 1 })
+    const value = (rows?.[0]?.value ?? null) as Record<string, unknown> | null
+    giftConfig.value = value
+    const days = Number(value?.base_days ?? 14)
+    giftSaved.value = String(Number.isFinite(days) ? days : 14)
+    giftDays.value = giftSaved.value
+  } catch { /* field stays empty */ }
+}
+
+async function saveGiftDays() {
+  const days = parseInt(giftDays.value, 10)
+  if (!Number.isInteger(days) || days < 1 || days > 90) {
+    giftMsg.value = 'Use a number from 1 to 90'
+    return
+  }
+  giftSaving.value = true
+  giftMsg.value = ''
+  try {
+    // Keep the other referral settings as they are; change only base_days.
+    const value = { ...(giftConfig.value ?? {}), base_days: days }
+    if (giftConfig.value) {
+      await adminRpc({ action: 'update', table: 'app_config', match: { key: 'referral_config' }, data: { value, updated_at: new Date().toISOString() } })
+    } else {
+      await adminRpc({ action: 'insert', table: 'app_config', data: { key: 'referral_config', value } })
+    }
+    giftConfig.value = value
+    giftSaved.value = String(days)
+    giftDays.value = giftSaved.value
+    giftMsg.value = 'Saved'
+  } catch (e) {
+    giftMsg.value = `Error: ${(e as Error).message}`
+  } finally {
+    giftSaving.value = false
+    setTimeout(() => (giftMsg.value = ''), 3000)
+  }
+}
+
 const funnelSteps = computed(() => {
   const f = inv.value?.funnel ?? {}
   const steps = [
@@ -320,6 +387,7 @@ function geoToPaths(geojson: any): string[] {
 }
 
 onMounted(async () => {
+  loadGiftDays()
   try {
     const res = await fetch('/api/downloads/stats')
     if (res.ok) {
@@ -411,6 +479,11 @@ onMounted(async () => {
 .fstep .l { font-family: var(--sans); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.1px; color: var(--text-3); }
 .fstep .rate { font-family: var(--sans); font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .note { font-family: var(--sans); font-size: 11.5px; color: var(--text-3); margin: 8px 2px 12px; }
+.gift-row { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 13px; color: var(--text-2); margin: 4px 2px 0; flex-wrap: wrap; }
+.gift-input { width: 52px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); font: inherit; text-align: center; }
+.gift-save { padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.gift-save:disabled { opacity: 0.45; cursor: default; }
+.gift-msg { font-size: 12px; color: var(--text-3); }
 
 /* Hairline tables */
 .table-card { background: var(--surface); border-radius: 10px; padding: 4px 14px; margin-top: 12px; overflow-x: auto; }

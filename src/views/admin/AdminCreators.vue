@@ -41,7 +41,7 @@
           <span class="form-error" v-if="formError">{{ formError }}</span>
           <button class="create-btn" :disabled="creating" @click="createCode">{{ creating ? 'Creating…' : 'Create code' }}</button>
         </div>
-        <p class="hint">Blank Pro-days uses the global referral <code>base_days</code>. New users get that many days of Pro when they enter the code — and see the same “&lt;name&gt; invited you to Fides” reveal they'd get from a friend invite.</p>
+        <p class="hint">Leave Pro days blank for 14. People who join with this code get that many days of Pro, starting right away, and see the Pro unlocked screen with the creator's name. You can change it later; it applies to new sign-ups only.</p>
       </div>
     </div>
 
