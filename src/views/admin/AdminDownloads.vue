@@ -60,6 +60,7 @@
         </div>
       </div>
       <p class="note" v-if="inv.funnel.pageViews === null">Page views and first opens come from PostHog and show once it's set up.</p>
+      <p class="note" v-if="inv.paste && inv.paste.denied">iPhone paste prompt: {{ inv.paste.denied }} tapped Don't Allow, {{ inv.paste.recovered }} then added their invite from the card.</p>
 
       <div class="table-card" v-if="inv.codes.length">
         <div class="trow thead">

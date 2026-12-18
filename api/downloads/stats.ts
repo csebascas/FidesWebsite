@@ -212,21 +212,57 @@ async function inviteFunnel(supabase: ReturnType<typeof getAdminClient>, clicks:
     .sort((a, b) => b.claimed - a.claimed || b.clicks - a.clicks)
     .slice(0, 50);
   const sum = (k: 'clicks' | 'claimed' | 'trials' | 'paying') => list.reduce((n, r) => n + r[k], 0);
+  const ph = await postHogCounts(since);
 
   return {
     funnel: {
-      pageViews: null,
+      pageViews: ph?.invite_page_view ?? null,
       storeClicks: inviteClicks.length,
-      firstOpens: null,
+      firstOpens: ph?.invite_link_opened ?? null,
       claimed: sum('claimed'),
       firstLesson: friends.filter((f: { activation_granted_at: string | null }) => f.activation_granted_at).length,
       trials: sum('trials'),
       paying: sum('paying'),
     },
+    // iPhone people who tapped "Don't Allow" on the paste prompt, and how
+    // many of them added the invite from the one-time catch card.
+    paste: ph ? { denied: ph.paste_denied ?? 0, recovered: ph.catch_card ?? 0 } : null,
     codes: list,
     // Null until the partner revenue migration is live.
     partnerMoney: revenueRes.status === 'fulfilled' && !revenueRes.value.error
       ? (revenueRes.value.data ?? [])
       : null,
   };
+}
+
+// ── PostHog counts (read side) ───────────────────────────────────
+// Off until POSTHOG_PERSONAL_KEY (read-only personal key) and
+// POSTHOG_PROJECT_ID are set in Vercel; returns null then.
+async function postHogCounts(since: string): Promise<Record<string, number> | null> {
+  const key = process.env.POSTHOG_PERSONAL_KEY;
+  const project = process.env.POSTHOG_PROJECT_ID;
+  if (!key || !project || !/^\d+$/.test(project)) return null;
+  const host = (process.env.POSTHOG_API_HOST || 'https://us.posthog.com').replace(/\/$/, '');
+  const day = since.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const query = `select if(event = 'invite_link_opened' and properties.source = 'catch_card', 'catch_card', event) as e, count() from events
+    where event in ('invite_page_view', 'invite_link_opened', 'paste_denied') and timestamp >= toDate('${day}')
+    group by e`;
+  try {
+    const r = await fetch(`${host}/api/projects/${project}/query/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ query: { kind: 'HogQLQuery', query } }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { results?: [string, number][] };
+    const out: Record<string, number> = {};
+    for (const [e, n] of j.results ?? []) out[e] = Number(n) || 0;
+    // Catch-card opens are also invite opens.
+    out.invite_link_opened = (out.invite_link_opened ?? 0) + (out.catch_card ?? 0);
+    return out;
+  } catch {
+    return null;
+  }
 }
