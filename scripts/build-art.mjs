@@ -5,7 +5,7 @@
 // If the network is not reachable (local sandbox), it keeps whatever is cached
 // and never fails the build.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 
@@ -37,7 +37,7 @@ export const CROPS = {
   'sun-wide':     { src: 'sun',     box: [1780, 360, 2100, 1520],    widths: [1000, 2100], duo: true },
   'sibyl-face':   { src: 'delphic', box: [1020, 1140, 760, 760],     widths: [480, 760], duo: true },
   'sibyl':        { src: 'delphic', box: [600, 1140, 1420, 1880],    widths: [700, 1420], duo: true },
-  'ceiling':      { src: 'ceiling', box: null,                       widths: [1600, 2800, 4200], duo: true },
+  'ceiling':      { src: 'ceiling', box: null,                       widths: [1000, 1600], duo: false },
 }
 
 // Duotone ramp: ink navy -> lapis -> warm paper (from the App Store set).
@@ -96,11 +96,15 @@ async function main() {
     const file = files[c.src]
     if (!file) continue
     const key = createHash('sha1').update(JSON.stringify(c) + JSON.stringify(RAMP) + 'v3').digest('hex').slice(0, 8)
-    const stamp = join(CACHE, name + '.' + key)
+    // Built files live in the cache (kept between Vercel builds) and are copied to public/art.
+    const done = join(CACHE, 'out', name + '.' + key)
     const meta = await sharp(file).metadata()
     const box = c.box ?? [0, 0, meta.width, meta.height]
     manifest[name] = { w: box[2], h: box[3], widths: c.widths.filter((w) => w <= box[2]), duo: !!c.duo }
-    if (existsSync(stamp) && existsSync(join(OUT, `${name}-${manifest[name].widths[0]}.avif`))) continue
+    if (existsSync(done)) { cpSync(done, OUT, { recursive: true }); console.log('[art] cached', name); continue }
+    const tmp = done + '.tmp'
+    rmSync(tmp, { recursive: true, force: true })
+    mkdirSync(tmp, { recursive: true })
     let base = sharp(file, { limitInputPixels: false })
     if (c.box) base = base.extract({ left: box[0], top: box[1], width: box[2], height: box[3] })
     const baseBuf = await base.toColourspace('srgb').toBuffer()
@@ -110,11 +114,12 @@ async function main() {
       const buf = await img.png().toBuffer()
       for (const w of manifest[name].widths) {
         const r = sharp(buf).resize({ width: w, kernel: 'lanczos3' }).sharpen({ sigma: w < box[2] ? 0.6 : 0.4 })
-        await r.clone().avif({ quality: 62, effort: 4, chromaSubsampling: '4:4:4' }).toFile(join(OUT, `${name}${suffix}-${w}.avif`))
-        await r.clone().webp({ quality: 82 }).toFile(join(OUT, `${name}${suffix}-${w}.webp`))
+        await r.clone().avif({ quality: 62, effort: 4, chromaSubsampling: '4:4:4' }).toFile(join(tmp, `${name}${suffix}-${w}.avif`))
+        await r.clone().webp({ quality: 82 }).toFile(join(tmp, `${name}${suffix}-${w}.webp`))
       }
     }
-    writeFileSync(stamp, '')
+    renameSync(tmp, done)
+    cpSync(done, OUT, { recursive: true })
     console.log('[art] built', name)
   }
 

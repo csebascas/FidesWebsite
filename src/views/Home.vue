@@ -28,7 +28,7 @@ const W: Record<string, number[]> = {
   'sun-wide': [1000, 2100],
   'sibyl-face': [480, 760],
   sibyl: [700, 1420],
-  ceiling: [1600, 2800, 4200],
+  ceiling: [1000, 1600],
 }
 const set = (name: string, ext: string, duo = false) =>
   W[name].map((w) => `/art/${name}${duo ? '-duo' : ''}-${w}.${ext} ${w}w`).join(', ')
@@ -36,13 +36,13 @@ const fallback = (name: string, duo = false) => `/art/${name}${duo ? '-duo' : ''
 const screen = (n: string, ext: string) => `/screens/${n}-520.${ext} 520w, /screens/${n}-1040.${ext} 1040w`
 
 const cards = [
-  { img: 'sibyl-face', ar: 1, x: 5, w: 15, y: 18, sp: 1.15 },
-  { img: 'god-face', ar: 600 / 460, x: 74, w: 18, y: 30, sp: 0.85 },
-  { img: 'angels', ar: 820 / 700, x: 60, w: 12, y: 78, sp: 1.35 },
-  { img: 'adam-face', ar: 600 / 520, x: 13, w: 17, y: 96, sp: 0.8 },
-  { img: 'sun-god', ar: 720 / 600, x: 79, w: 15, y: 120, sp: 1.1 },
-  { img: 'ignudo', ar: 1260 / 640, x: 30, w: 22, y: 150, sp: 1.0 },
-  { img: 'sun', ar: 920 / 520, x: 3, w: 14, y: 176, sp: 1.25 },
+  { img: 'sibyl-face', ar: 1, x: 4, w: 14, y: 8 },
+  { img: 'god-face', ar: 600 / 460, x: 80, w: 16, y: 40 },
+  { img: 'adam-face', ar: 600 / 520, x: 6, w: 13, y: 82 },
+  { img: 'sun-god', ar: 720 / 600, x: 81, w: 14, y: 118 },
+  { img: 'angels', ar: 820 / 700, x: 3, w: 15, y: 158 },
+  { img: 'sun-wide', ar: 2100 / 1520, x: 79, w: 17, y: 196 },
+  { img: 'sibyl', ar: 1420 / 1880, x: 7, w: 11, y: 232 },
 ]
 const lines = [
   { text: 'In 2019, Pew Research found that 69% of U.S. Catholics believe the bread and wine at Mass are only symbols.', note: 'Pew Research Center, 2019' },
@@ -58,7 +58,7 @@ const steps = [
   { screen: 'review', title: 'Learn it for good.', body: 'Short reviews bring back what you learned, so it stays with you.' },
 ]
 const pillars = [
-  { name: 'Foundations', img: 'sun' },
+  { name: 'Foundations', img: 'sun-wide' },
   { name: 'Apologetics', img: 'sibyl' },
   { name: 'Church History', img: 'ceiling' },
   { name: 'Scripture', img: 'god-face' },
@@ -145,7 +145,7 @@ onMounted(async () => {
     }
     intro
       .from(heroSplit.lines, { yPercent: 105, duration: 1.1, stagger: 0.08 }, seen ? 0.1 : '-=0.9')
-      .from('.hero .reveal', { y: 18, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.2')
+      .from('.hero .rv', { y: 18, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.2')
       .from('.nav', { y: -20, opacity: 0, duration: 0.8 }, '<')
 
     // Hero: from the two hands out to the whole panel, blue to full colour
@@ -190,13 +190,13 @@ onMounted(async () => {
     gsap.set(lineEls, { opacity: 0, y: 24, filter: 'blur(10px)' })
     const gapTl = gsap.timeline({ scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true } })
     lineEls.forEach((l, i) => {
-      gapTl.to(l, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.35, ease: 'power2.out' }, i + 0.1)
-      if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, filter: 'blur(10px)', duration: 0.3, ease: 'power2.in' }, i + 0.8)
+      gapTl.to(l, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.22, ease: 'power2.out' }, i + 0.04)
+      if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, filter: 'blur(10px)', duration: 0.18, ease: 'power2.in' }, i + 0.82)
     })
     gapTl.to({}, { duration: 0.4 })
     cardEls.forEach((c, i) => {
       gsap.fromTo(c, { y: '0vh' }, {
-        y: `${-250 * cards[i].sp}vh`, ease: 'none',
+        y: `${i % 2 ? -330 : -300}vh`, ease: 'none',
         scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true },
       })
     })
@@ -215,10 +215,10 @@ onMounted(async () => {
     // How it works: sticky phone that changes screen
     gsap.utils.toArray<HTMLElement>('.how .step').forEach((s, i) => {
       ScrollTrigger.create({ trigger: s, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => { if (self.isActive) active.value = i } })
-      gsap.from(s.querySelectorAll('.reveal'), { y: 26, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: s, start: 'top 80%' } })
+      gsap.from(s.querySelectorAll('.rv'), { y: 26, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: s, start: 'top 80%' } })
     })
 
-    // Headlines: masked line reveals
+    // Headlines: masked line rvs
     gsap.utils.toArray<HTMLElement>('.split').forEach((h) => {
       const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'ln' })
       gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%' } })
@@ -279,7 +279,7 @@ function go(e: Event, id: string) {
 
     <header class="nav" :class="{ dark: navDark }">
       <RouterLink to="/" class="mark" aria-label="Fides home">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82V18" /><path d="M50 18h5a10 10 0 0 1 10 10" /><path d="M26 39l48 22" /><path d="M26 61l48-22" /></g></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82V16" /><path d="M50 16h7a12 12 0 0 1 0 24h-7" /><path d="M26 48l48 22" /><path d="M26 70l48-22" /></g></svg>
         <span>Fides</span>
       </RouterLink>
       <nav aria-label="Main">
@@ -292,10 +292,10 @@ function go(e: Event, id: string) {
       <section class="hero">
         <div class="stage">
           <div class="copy">
-            <p class="label reveal">Learn the Catholic faith</p>
+            <p class="label rv">Learn the Catholic faith</p>
             <h1>Know what you believe, <em>and why.</em></h1>
-            <p class="lede reveal">Short daily lessons built on Scripture and the Catechism. Ask a question and get an answer with its sources.</p>
-            <div class="ctas reveal">
+            <p class="lede rv">Short daily lessons built on Scripture and the Catechism. Ask a question and get an answer with its sources.</p>
+            <div class="ctas rv">
               <RouterLink to="/download" class="pill pill--ink">Get the app</RouterLink>
               <a href="#how" class="pill pill--line" @click="go($event, 'how')">See how it works</a>
             </div>
@@ -359,9 +359,9 @@ function go(e: Event, id: string) {
                 <source type="image/avif" :srcset="screen(s.screen, 'avif')" sizes="84vw" />
                 <img :src="`/screens/${s.screen}-1040.webp`" :srcset="screen(s.screen, 'webp')" sizes="84vw" :alt="`Fides app: ${s.title}`" loading="lazy" decoding="async" />
               </picture>
-              <span class="num reveal">{{ String(i + 1).padStart(2, '0') }}</span>
-              <h3 class="reveal">{{ s.title }}</h3>
-              <p class="reveal">{{ s.body }}</p>
+              <span class="num rv">{{ String(i + 1).padStart(2, '0') }}</span>
+              <h3 class="rv">{{ s.title }}</h3>
+              <p class="rv">{{ s.body }}</p>
             </li>
           </ol>
         </div>
@@ -387,8 +387,8 @@ function go(e: Event, id: string) {
         <h2 class="split">Your faith deserves <em>more than Sunday.</em></h2>
         <div ref="ctaMedia" class="cta-media">
           <picture class="drift">
-            <source type="image/avif" :srcset="set('hands', 'avif')" sizes="(min-width: 760px) 680px, 100vw" />
-            <img :src="fallback('hands')" :srcset="set('hands', 'webp')" sizes="(min-width: 760px) 680px, 100vw" alt="The hands of God and Adam from Michelangelo's Creation of Adam" loading="lazy" decoding="async" />
+            <source type="image/avif" :srcset="set('hands', 'avif')" sizes="(min-width: 760px) 580px, 100vw" />
+            <img :src="fallback('hands')" :srcset="set('hands', 'webp')" sizes="(min-width: 760px) 580px, 100vw" alt="The hands of God and Adam from Michelangelo's Creation of Adam" loading="lazy" decoding="async" />
           </picture>
         </div>
         <p class="cta-sub">Free to download on iPhone and Android.</p>
@@ -437,7 +437,8 @@ function go(e: Event, id: string) {
 em { font-style: italic; color: var(--lapis); }
 .fx :deep(*) { box-sizing: border-box; }
 .fx h1, .fx h2, .fx h3, .fx p, .fx ol, .fx ul, .fx figure { margin: 0; padding: 0; }
-.fx a { color: inherit; text-decoration: none; }
+.fx a { text-decoration: none; }
+.fx a:not(.pill) { color: inherit; }
 
 .skip { position: absolute; left: -999px; top: 8px; z-index: 300; background: var(--ink); color: var(--cream) !important; padding: 10px 16px; border-radius: 999px; }
 .skip:focus { left: 12px; }
@@ -518,9 +519,9 @@ em { font-style: italic; color: var(--lapis); }
 .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .colour { opacity: 0; }
 .lines { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; pointer-events: none; }
-.line { grid-area: 1 / 1; max-width: 900px; text-align: center; }
+.line { grid-area: 1 / 1; max-width: 760px; text-align: center; }
 .line p { font-family: var(--serif); font-weight: 340; font-size: clamp(30px, 3.9vw, 60px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
-  text-shadow: 0 0 28px var(--paper), 0 0 12px var(--paper); }
+}
 .line small { display: block; margin-top: 22px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
 
 /* How it works */
@@ -531,8 +532,8 @@ em { font-style: italic; color: var(--lapis); }
 .phone-col { position: relative; }
 .phone { position: sticky; top: 12vh; width: min(380px, 100%); margin-left: auto; aspect-ratio: 1040 / 1538; max-height: 76vh;
   -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-.phone picture { position: absolute; inset: 0; opacity: 0; transform: translateY(14px) scale(0.985); transition: opacity 0.7s cubic-bezier(.2,.8,.2,1), transform 0.9s cubic-bezier(.2,.8,.2,1); }
-.phone picture.on { opacity: 1; transform: none; }
+.phone picture { position: absolute; inset: 0; z-index: 1; opacity: 0; transform: translateY(14px) scale(0.985); transition: opacity 0.3s linear 0.45s, transform 0.9s cubic-bezier(.2,.8,.2,1); }
+.phone picture.on { z-index: 2; opacity: 1; transform: none; transition: opacity 0.5s cubic-bezier(.2,.8,.2,1), transform 0.9s cubic-bezier(.2,.8,.2,1); }
 .phone img { width: 100%; height: 100%; object-fit: contain; object-position: top; display: block; }
 .steps { list-style: none; }
 .step { min-height: 74vh; display: flex; flex-direction: column; justify-content: center; max-width: 440px; opacity: 0.35; transition: opacity 0.6s; }
@@ -558,7 +559,7 @@ em { font-style: italic; color: var(--lapis); }
 /* Close */
 .cta { padding: 20vh clamp(20px, 4.4vw, 72px) 14vh; text-align: center; }
 .cta h2 { font-family: var(--serif); font-weight: 330; font-size: clamp(42px, 6vw, 96px); line-height: 1.02; letter-spacing: -0.028em; text-wrap: balance; }
-.cta-media { width: min(680px, 100%); aspect-ratio: 1080 / 520; margin: 8vh auto 6vh; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.cta-media { width: min(580px, 100%); aspect-ratio: 1080 / 520; margin: 8vh auto 6vh; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 .cta-media picture, .cta-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cta-sub { font-size: 17px; color: var(--ink-2); }
 .stores { display: flex; gap: 12px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
@@ -581,13 +582,10 @@ em { font-style: italic; color: var(--lapis); }
   .cap { white-space: normal; }
   .hint, .link { display: none; }
   .gap { height: 320vh; }
-  .cards .card:nth-child(1) { left: 2% !important; width: 34vw !important; }
-  .cards .card:nth-child(2) { left: 60% !important; width: 38vw !important; }
-  .cards .card:nth-child(3) { left: 66% !important; width: 26vw !important; }
-  .cards .card:nth-child(4) { left: 4% !important; width: 36vw !important; }
-  .cards .card:nth-child(5) { left: 58% !important; width: 34vw !important; }
-  .cards .card:nth-child(6) { left: 14% !important; width: 52vw !important; }
-  .cards .card:nth-child(7) { left: 6% !important; width: 32vw !important; }
+  .cards .card:nth-child(odd) { left: 3% !important; width: 30vw !important; }
+  .cards .card:nth-child(even) { left: auto !important; right: 3%; width: 32vw !important; }
+  .lines::before { content: ''; position: absolute; inset: 20% -10%; background: radial-gradient(closest-side, var(--paper) 60%, rgba(227,225,217,0)); }
+  .line { position: relative; }
   .how { padding-top: 14vh; }
   .how-grid { grid-template-columns: 1fr; }
   .phone-col { display: none; }
