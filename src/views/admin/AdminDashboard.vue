@@ -28,8 +28,6 @@
       </div>
     </div>
 
-    <GrowthOverview />
-
     <!-- North-star -->
     <h2 class="section-title rise" style="--i: 1">North-star</h2>
     <div class="ns-grid rise" style="--i: 1">
@@ -71,7 +69,7 @@
       <LineChart :series="dauMauSeries" :y-max="dauMauMax" :x-labels="dauMauXLabels" />
       <div class="legend">
         <span><span class="dot" style="background:#264794"></span>DAU</span>
-        <span><span class="dot" style="background:#264794"></span>MAU</span>
+        <span><span class="dot" style="background:#9AA0B8"></span>MAU</span>
       </div>
     </div>
 
@@ -92,99 +90,7 @@
       </template>
     </div>
 
-    <!-- Stat strip — secondary rollups (total users + Pro live in the hero above) -->
-    <div class="statstrip rise" style="--i: 1">
-      <template v-if="loading">
-        <div v-for="i in 4" :key="i" class="stat">
-          <div class="skeleton-number"></div>
-          <div class="skeleton-label"></div>
-        </div>
-      </template>
-      <template v-else>
-        <div class="stat"><span class="n">{{ stats.lessons_today ?? '—' }}</span><span class="l">Lessons today</span></div>
-        <div class="stat"><span class="n">{{ stats.active_7d ?? '—' }}</span><span class="l">Active 7d</span></div>
-        <div class="stat"><span class="n">{{ stats.active_30d ?? '—' }}</span><span class="l">Active 30d</span></div>
-        <div class="stat"><span class="n">{{ stats.avg_streak ?? '—' }}</span><span class="l">Avg streak</span></div>
-      </template>
-    </div>
-
-    <div class="dash-grid">
-      <!-- Left column -->
-      <div class="dash-col">
-        <div class="section rise" style="--i: 2">
-          <h2 class="section-title">Recent Activity</h2>
-          <div v-if="activity.length === 0 && !loading" class="empty-text">No recent activity</div>
-          <div class="feed">
-            <div v-for="(a, i) in activity" :key="i" class="frow">
-              <span class="fava" :class="{ gold: a.action === 'completed' }">{{ initials(a.name) }}</span>
-              <span class="ftext">
-                <router-link v-if="a.user_id" :to="`/d/users?user=${a.user_id}`" class="flink strong">{{ a.name }}</router-link>
-                <strong v-else>{{ a.name }}</strong>
-                {{ a.action === 'joined' ? 'joined' : 'completed' }}
-                <router-link v-if="a.lesson_id" :to="`/d/content/lessons/${a.lesson_id}`" class="flink">{{ a.detail }}</router-link>
-                <template v-else>{{ a.detail || '' }}</template>
-              </span>
-              <span class="ftime">{{ timeAgo(a.ts) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="section rise" style="--i: 3">
-          <h2 class="section-title">Content Health</h2>
-          <div v-if="!loading && warnings.length === 0" class="health-ok">
-            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-5.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            All content looks healthy
-          </div>
-          <div v-for="w in warnings" :key="w.id" class="warn">
-            <span class="wdot"></span>
-            <span class="wtype">{{ w.type }}</span>
-            <router-link :to="`/d/content/${w.kind}/${w.id}`" class="wname">{{ w.name }}</router-link>
-            <span class="wissue">{{ w.issue }}</span>
-          </div>
-        </div>
-
-        <div v-if="streaks.length" class="section rise" style="--i: 4">
-          <h2 class="section-title">Streak Distribution</h2>
-          <div v-for="s in streaks" :key="s.label" class="bar-row">
-            <span class="bn">{{ s.label }}</span>
-            <div class="bar-wrap"><div class="bar" :style="{ width: pct(s.count, maxStreak) + '%' }"></div></div>
-            <span class="bc">{{ s.count }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right column -->
-      <div class="dash-col">
-        <div class="section rise" style="--i: 2">
-          <h2 class="section-title">Content</h2>
-          <div class="cgrid">
-            <router-link v-for="c in contentTiles" :key="c.label" :to="c.route" class="ctile">
-              <span class="cn">{{ c.count ?? '—' }}</span>
-              <span class="cl">{{ c.label }}</span>
-            </router-link>
-          </div>
-        </div>
-
-        <div v-if="topLessons.length" class="section rise" style="--i: 3">
-          <h2 class="section-title">Most Completed Lessons</h2>
-          <div v-for="(l, i) in topLessons" :key="l.lesson_id" class="rank">
-            <span class="r">{{ i + 1 }}</span>
-            <router-link :to="`/d/content/lessons/${l.lesson_id}`" class="rt">{{ l.title }}</router-link>
-            <span class="rtr">{{ l.track_name }}</span>
-            <span class="rc">{{ l.completions }}</span>
-          </div>
-        </div>
-
-        <div v-if="trackStats.length" class="section rise" style="--i: 4">
-          <h2 class="section-title">Completions by Track</h2>
-          <div v-for="t in trackStats" :key="t.name" class="bar-row">
-            <span class="bn">{{ t.name }}</span>
-            <div class="bar-wrap"><div class="bar" :style="{ width: pct(t.completions, maxTrack) + '%' }"></div></div>
-            <span class="bc">{{ t.completions }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <GrowthOverview />
   </div>
 </template>
 
@@ -224,7 +130,7 @@ const mauSpark = computed(() => dauMau.value.map((d) => Number(d.mau ?? 0)))
 const stickinessSpark = computed(() => dauMau.value.map((d) => Number(d.stickiness ?? 0)))
 
 const dauMauSeries = computed(() => [
-  { name: 'MAU', color: '#264794', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.mau ?? 0) })) },
+  { name: 'MAU', color: '#9AA0B8', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.mau ?? 0) })) },
   { name: 'DAU', color: '#264794', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.dau ?? 0) })) },
 ])
 const dauMauMax = computed(() => Math.max(1, ...dauMau.value.map((d) => Number(d.mau ?? 0))))
@@ -244,44 +150,9 @@ function fmtDay(iso: string): string {
 
 const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
-const contentTiles = computed(() => [
-  { label: 'Lessons', count: contentCounts.value.lessons, route: '/d/content/lessons' },
-  { label: 'Articles', count: contentCounts.value.articles, route: '/d/content/articles' },
-  { label: 'Entries', count: contentCounts.value.entries, route: '/d/content/entries' },
-  { label: 'Saints', count: contentCounts.value.saints, route: '/d/content/saints' },
-  { label: 'Tracks', count: contentCounts.value.tracks, route: '/d/content/tracks' },
-  { label: 'Pillars', count: contentCounts.value.pillars, route: '/d/content/pillars' },
-])
-
-const maxStreak = computed(() => Math.max(...streaks.value.map((s: any) => s.count), 1))
-const maxTrack = computed(() => Math.max(...trackStats.value.map((t: any) => t.completions), 1))
-
-function pct(value: number, max: number) {
-  return max ? Math.round((value / max) * 100) : 0
-}
-
 function fmtNum(v: number | undefined | null): string {
   if (v == null) return '—'
   return Number(v).toLocaleString('en-US')
-}
-
-function initials(name: string): string {
-  const parts = (name || '').trim().split(/\s+/)
-  const first = parts[0]?.[0] || '·'
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
-  return (first + last).toUpperCase()
-}
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h`
-  const days = Math.floor(hrs / 24)
-  if (days < 7) return `${days}d`
-  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 async function load() {

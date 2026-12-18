@@ -1,6 +1,6 @@
 <template>
   <div class="creators">
-    <h1 class="page-title">Creators</h1>
+    <h1 class="page-title">Partners</h1>
     <p class="subtitle">Give a partner a unique code, hand them their link, and track how many of their signups start a trial and convert to paid Pro.</p>
 
     <!-- Totals -->
@@ -47,7 +47,12 @@
 
     <!-- Funnel -->
     <div class="section">
-      <h2 class="section-title">Referral funnel</h2>
+      <div class="funnel-head">
+        <h2 class="section-title">Referral funnel</h2>
+        <button v-if="pausedCount" class="paused-toggle" @click="showPaused = !showPaused">
+          {{ showPaused ? 'Hide paused' : `Show paused (${pausedCount})` }}
+        </button>
+      </div>
       <table class="data-table">
         <thead>
           <tr>
@@ -63,7 +68,7 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="row in rows" :key="row.code">
+          <template v-for="row in visibleRows" :key="row.code">
             <tr :class="{ paused: !row.active, 'row-open': expanded === row.code }">
               <td>
                 <button class="creator-toggle" @click="toggleExpand(row.code)" :title="expanded === row.code ? 'Hide who was referred' : 'Show who was referred'">
@@ -189,8 +194,12 @@
                 <div class="deal-box">
                   <span class="dl-label">Deal</span>
                   <div v-if="(dealsByCode[row.code] || []).length" class="deal-list">
-                    <div v-for="d in dealsByCode[row.code]" :key="d.id" class="deal-line">
-                      {{ dealSummary(d) }}<span v-if="d.notes" class="deal-notes"> · {{ d.notes }}</span>
+                    <div v-for="d in dealsByCode[row.code]" :key="d.id" class="deal-line" :class="{ 'deal-ended': d.ends_on }">
+                      <span>{{ dealSummary(d) }}<span v-if="d.notes" class="deal-notes"> · {{ d.notes }}</span></span>
+                      <span class="deal-actions">
+                        <button class="link-btn" @click="startDealEdit(d)">Edit</button>
+                        <button v-if="!d.ends_on" class="link-btn" @click="endDeal(row.code, d)">End</button>
+                      </span>
                     </div>
                   </div>
                   <div v-else class="detail-note">No deal yet.</div>
@@ -207,16 +216,24 @@
                     <label>Months <input v-model="dealForm.months" inputmode="numeric" placeholder="1" /></label>
                     <label v-if="dealForm.deal_type === 'per_install'">Per install $ <input v-model="dealForm.perInstall" inputmode="decimal" placeholder="1" /></label>
                     <input v-model="dealForm.notes" class="deal-notes-input" placeholder="Notes, e.g. $20 per post + 20% of first payment" />
-                    <button class="create-btn" :disabled="dealSaving" @click="saveDeal(row.code)">{{ dealSaving ? 'Saving…' : 'Add deal' }}</button>
+                    <button class="create-btn" :disabled="dealSaving" @click="saveDeal(row.code)">{{ dealSaving ? 'Saving…' : (editingDealId ? 'Save deal' : 'Add deal') }}</button>
+                    <button v-if="editingDealId" class="link-btn" @click="cancelDealEdit">Cancel</button>
                   </div>
                   <span class="form-error" v-if="dealError">{{ dealError }}</span>
+                  <span class="dl-label">Links</span>
                   <div class="deal-link">
-                    <button class="copy-btn" :disabled="pageLinkBusy" @click="makePageLink(row.code)">Make private partner page link</button>
+                    <code class="code page-link">joinfides.com/i/{{ row.code }}</code>
+                    <button class="copy-btn" @click="copyLink(row.code)">{{ copied === row.code ? 'Copied' : 'Copy invite link' }}</button>
+                  </div>
+                  <div class="deal-link">
+                    <button class="copy-btn" :disabled="pageLinkBusy" @click="makePageLink(row.code)">{{ linkSince[row.code] || pageLinks[row.code] ? 'Make new partner page link' : 'Make partner page link' }}</button>
                     <template v-if="pageLinks[row.code]">
                       <code class="code page-link">{{ pageLinks[row.code] }}</code>
                       <button class="copy-btn" @click="copyText(pageLinks[row.code])">Copy</button>
-                      <span class="detail-note">Shown once. Send this to the partner. Making a new one keeps the old one working.</span>
+                      <span class="detail-note">Shown once, so send it now. Any older link for {{ row.creator_name || row.code }} stopped working.</span>
                     </template>
+                    <span v-else-if="linkSince[row.code]" class="detail-note">A link from {{ formatDate(linkSince[row.code] || "") }} works. It can't be shown again; a new one replaces it.</span>
+                    <span v-else class="detail-note">No partner page link yet.</span>
                   </div>
                 </div>
                 <!-- Linked user -->
@@ -393,6 +410,10 @@ const LINK_BASE = 'https://joinfides.com/i/'
 
 const loading = ref(true)
 const rows = ref<any[]>([])
+// Paused partners stay in the database with their history; they're just out of the way here.
+const showPaused = ref(false)
+const pausedCount = computed(() => rows.value.filter((r) => !r.active).length)
+const visibleRows = computed(() => (showPaused.value ? rows.value : rows.value.filter((r) => r.active)))
 
 const newCode = ref('')
 const newName = ref('')
@@ -595,7 +616,7 @@ function dealSummary(d: any) {
   if (d.upfront_cents) parts.push(`$${(d.upfront_cents / 100).toFixed(2).replace(/\.00$/, '')} upfront`)
   if (Number(d.revenue_share_pct)) parts.push(`${Number(d.revenue_share_pct)}% of payments` + (d.share_months ? ` for ${d.share_months} month${d.share_months === 1 ? '' : 's'}` : ''))
   if (d.per_install_cents) parts.push(`$${(d.per_install_cents / 100).toFixed(2)} per install`)
-  return (parts.join(' + ') || d.deal_type) + ` (from ${d.starts_on})`
+  return (parts.join(' + ') || d.deal_type) + ` (from ${d.starts_on}${d.ends_on ? `, ended ${d.ends_on}` : ''})`
 }
 
 async function loadDeals(code: string) {
@@ -619,32 +640,68 @@ async function saveDeal(code: string) {
   if (!Number.isFinite(pct) || pct < 0 || pct > 100) { dealError.value = 'Share % must be 0 to 100.'; return }
   if (months !== null && (!Number.isFinite(months) || months < 1 || months > 120)) { dealError.value = 'Months must be 1 to 120, or blank for as long as the deal runs.'; return }
   dealSaving.value = true
-  const { error } = await adminRpc({
-    action: 'insert',
-    table: 'partner_deals',
-    data: {
-      partner_code: code,
+  const fields = {
       deal_type: dealForm.deal_type,
       upfront_cents: upfront,
       revenue_share_pct: pct,
       share_months: months,
       per_install_cents: perInstall,
       notes: dealForm.notes.trim() || null,
-    },
-  })
+  }
+  const { error } = editingDealId.value
+    ? await adminRpc({ action: 'update', table: 'partner_deals', id: editingDealId.value, data: fields })
+    : await adminRpc({ action: 'insert', table: 'partner_deals', data: { partner_code: code, ...fields } })
   dealSaving.value = false
   if (error) { dealError.value = error; return }
+  cancelDealEdit()
+  await loadDeals(code)
+}
+
+const linkSince = ref<Record<string, string | null>>({})
+const editingDealId = ref<string | null>(null)
+
+async function loadLinkStatus(code: string) {
+  const { data } = await adminRpc({ action: 'partner_link_status', match: { code } })
+  linkSince.value[code] = (data as any)?.active_since ?? null
+}
+
+function startDealEdit(d: any) {
+  editingDealId.value = d.id
+  Object.assign(dealForm, {
+    deal_type: d.deal_type,
+    upfront: d.upfront_cents ? String(d.upfront_cents / 100) : '',
+    pct: Number(d.revenue_share_pct) ? String(Number(d.revenue_share_pct)) : '',
+    months: d.share_months ? String(d.share_months) : '',
+    perInstall: d.per_install_cents ? String(d.per_install_cents / 100) : '',
+    notes: d.notes || '',
+  })
+}
+
+function cancelDealEdit() {
+  editingDealId.value = null
   Object.assign(dealForm, { deal_type: 'upfront_plus_share', upfront: '', pct: '', months: '', perInstall: '', notes: '' })
+}
+
+async function endDeal(code: string, d: any) {
+  if (!confirm('End this deal today? It stays in the history, and new payments stop counting toward it.')) return
+  const today = new Date().toISOString().slice(0, 10)
+  const endsOn = d.starts_on > today ? d.starts_on : today
+  const { error } = await adminRpc({ action: 'update', table: 'partner_deals', id: d.id, data: { ends_on: endsOn } })
+  if (error) { dealError.value = error; return }
   await loadDeals(code)
 }
 
 async function makePageLink(code: string) {
+  if ((linkSince.value[code] || pageLinks.value[code]) && !confirm('Make a new link? The link you sent before stops working.')) return
   pageLinkBusy.value = true
   const { data, error } = await adminRpc({ action: 'create_partner_link', match: { code } })
   pageLinkBusy.value = false
   if (error) { dealError.value = error; return }
   const token = (data as any)?.token
-  if (token) pageLinks.value[code] = `https://joinfides.com/partner/${token}`
+  if (token) {
+    pageLinks.value[code] = `https://joinfides.com/partner/${token}`
+    linkSince.value[code] = new Date().toISOString()
+  }
 }
 
 async function copyText(text: string) {
@@ -657,7 +714,9 @@ async function toggleExpand(code: string) {
   if (expanded.value === code) { expanded.value = null; return }
   expanded.value = code
   dealError.value = ''
+  cancelDealEdit()
   loadDeals(code)
+  loadLinkStatus(code)
   if (!usersByCode.value[code]) {
     usersLoading.value = code
     const { data } = await adminRpc({
@@ -957,6 +1016,10 @@ onMounted(load)
 </script>
 
 <style scoped>
+.funnel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.paused-toggle { background: none; border: none; padding: 0; font-family: var(--sans); font-size: 12px; color: var(--gold); cursor: pointer; }
+.paused-toggle:hover { text-decoration: underline; }
+
 .creators {
   max-width: 1100px;
 }
@@ -1705,7 +1768,10 @@ tr.row-open td {
   }
 }
 .deal-box { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-.deal-line { font-size: 13px; color: var(--text); }
+.deal-line { font-size: 13px; color: var(--text); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.deal-line.deal-ended { opacity: 0.55; }
+.deal-actions { display: flex; gap: 10px; flex-shrink: 0; }
+
 .deal-notes { opacity: 0.7; }
 .deal-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .deal-form label { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.8; }

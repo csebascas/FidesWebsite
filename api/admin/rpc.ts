@@ -91,9 +91,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!/^[0-9A-Z]{2,32}$/.test(code)) return res.status(400).json({ error: 'A partner code is required.' });
     const supabase = getAdminClient();
     await writeAudit(supabase, session.email, action, 'partner_page_links', { code }, {});
+    // A new link replaces the old one: turn off any link still working for
+    // this code first, so only the newest link opens the page.
+    const { error: revokeError } = await supabase
+      .from('partner_page_links')
+      .update({ revoked_at: new Date().toISOString() })
+      .eq('partner_code', code)
+      .is('revoked_at', null);
+    if (revokeError) return res.status(500).json({ error: revokeError.message });
     const { data: token, error } = await supabase.rpc('admin_create_partner_link', { p_code: code });
     if (error) return res.status(500).json({ error: error.message });
     return res.status(200).json({ data: { token } });
+  }
+
+  if (action === 'partner_link_status') {
+    const code = typeof match?.code === 'string' ? match.code.trim().toUpperCase() : '';
+    if (!/^[0-9A-Z]{2,32}$/.test(code)) return res.status(400).json({ error: 'A partner code is required.' });
+    const supabase = getAdminClient();
+    // Only dates: the links themselves are stored as hashes and can't be shown again.
+    const { data: rows, error } = await supabase
+      .from('partner_page_links')
+      .select('created_at')
+      .eq('partner_code', code)
+      .is('revoked_at', null)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json({ data: { active_since: rows?.[0]?.created_at ?? null } });
   }
 
   if (!action || (action !== 'send_offer' && !table)) {
