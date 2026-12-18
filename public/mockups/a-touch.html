@@ -2,18 +2,19 @@
 .pin{height:280vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .band{position:absolute;left:0;right:0;top:12vh;height:54vh}
-.half{position:absolute;inset:0;background:url("https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg") center/cover no-repeat;will-change:transform}
-.half.l{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
-.half.r{clip-path:inset(0 0 0 var(--split))}
+.half{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.half.l{clip-path:inset(0 50% 0 0)}
+.half.r{clip-path:inset(0 0 0 50%)}
+.half img{position:absolute;max-width:none}
 .band::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),transparent 18%,transparent 82%,var(--bg));pointer-events:none}
 .copy{position:absolute;left:28px;right:28px;bottom:7vh;display:grid;gap:18px;max-width:760px;margin:0 auto;text-align:center;justify-items:center}
 .copy h1{font-size:clamp(34px,5vw,64px);max-width:18ch}
 .hint{position:absolute;top:70vh;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);transition:opacity .4s}
 @media (max-width:700px){.band{top:10vh;height:46vh}.copy{bottom:5vh}}
-</style></head><body style="--split:48%">
+</style></head><body>
 <nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
 <section class="pin" id="pin"><div class="stage">
- <div class="band"><div class="half l" id="l"></div><div class="half r" id="r"></div></div>
+ <div class="band"><div class="half l" id="l"><img alt="" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="half r" id="r"><img alt="Michelangelo's Creation of Adam" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div></div>
  <p class="hint" id="hint">Scroll</p>
  <div class="copy" id="copy"><h1>Learn your Catholic faith, five minutes a day.</h1><p class="sub">200+ lessons across 7 pillars, grounded in Scripture, the Catechism, and the Church Fathers.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
 </div></section>
@@ -23,6 +24,10 @@
 <div class="tag">Mockup A &middot; The touch<a href="/mockups/">all</a></div>
 <script>function prog(el){const r=el.getBoundingClientRect();const d=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(d||1)))}const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;</script><script>
 const pin=document.getElementById('pin'),L=document.getElementById('l'),R=document.getElementById('r'),C=document.getElementById('copy'),H=document.getElementById('hint');
+const GX=.376,GY=.45,AR=3524/1599;
+function place(){const b=L.parentElement.getBoundingClientRect();const W=Math.max(b.width*1.35,b.height*AR*1.1),Hh=W/AR;
+document.querySelectorAll('.half img').forEach(i=>{i.style.width=W+'px';i.style.height=Hh+'px';i.style.left=(b.width/2-GX*W)+'px';i.style.top=(b.height/2-GY*Hh)+'px'})}
+addEventListener('resize',place);place();
 function ease(t){return 1-Math.pow(1-t,3)}
 function f(){const p=RM?1:prog(pin);const t=ease(Math.min(1,p/0.75));const gap=(1-t)*Math.min(26,innerWidth/28);
 L.style.transform='translateX('+(-gap)+'vw)';R.style.transform='translateX('+gap+'vw)';
