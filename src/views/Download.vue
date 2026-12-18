@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import PaperShell from '../components/PaperShell.vue'
+import { iosStoreUrl, playStoreUrls } from '../lib/inviteTracking'
 
 const art = '/art/'
 
 // iOS: https:// link on iOS Safari auto-opens the native App Store app
-const IOS_URL = 'https://apps.apple.com/us/app/fides-catholic-faith/id6761725633'
+// ct tags the App Store visit with where it came from (shows in App Store
+// Connect once VITE_APPSTORE_PT is set). Play gets the same as its referrer.
+const SOURCE = (() => {
+  const p = new URLSearchParams(window.location.search)
+  const s = (p.get('utm_source') || p.get('ref') || 'web').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 32)
+  return s || 'web'
+})()
+const IOS_URL = iosStoreUrl(`dl-${SOURCE}`)
 // Android: intent:// opens the native Play Store app directly from Chrome.
 // Chrome blocks market:// from web pages, so intent:// is required.
 // S.browser_fallback_url handles devices without Google Play (Huawei, etc.)
-const ANDROID_INTENT = 'intent://details?id=com.liaxo.fides#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.liaxo.fides;end'
-const ANDROID_FALLBACK = 'https://play.google.com/store/apps/details?id=com.liaxo.fides'
+const PLAY = playStoreUrls(`utm_source=${SOURCE}&utm_medium=download_page`)
+const ANDROID_INTENT = PLAY.intent
+const ANDROID_FALLBACK = PLAY.web
 
 const detected = ref<'ios' | 'android' | 'unknown'>('unknown')
 const redirecting = ref(true)
@@ -39,7 +48,7 @@ function trackClick(platform: 'ios' | 'android' | 'unknown') {
 
   const utm = getUtmParams()
   // Use sendBeacon so the request survives page navigation
-  const payload = JSON.stringify({ platform, ...utm })
+  const payload = JSON.stringify({ event: 'store_click', page: 'download', platform, ...utm })
   if (navigator.sendBeacon) {
     const blob = new Blob([payload], { type: 'application/json' })
     navigator.sendBeacon('/api/downloads/track', blob)

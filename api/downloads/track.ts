@@ -41,8 +41,8 @@ function isRateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT;
 }
 
-function isDuplicate(ip: string, platform: string): boolean {
-  const key = `${ip}:${platform}`;
+function isDuplicate(ip: string, platform: string, event: string): boolean {
+  const key = `${ip}:${platform}:${event}`;
   const now = Date.now();
   if (recentMap[key] && now < recentMap[key]) return true;
   recentMap[key] = now + DEDUP_WINDOW;
@@ -68,6 +68,49 @@ function sanitize(value: unknown, maxLen: number): string | null {
 }
 
 const ALLOWED_ORIGINS = ['https://joinfides.com', 'https://www.joinfides.com'];
+// Preview deploys post from their own *.vercel.app address.
+if (process.env.VERCEL_ENV === 'preview') {
+  for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+    if (host) ALLOWED_ORIGINS.push(`https://${host}`);
+  }
+}
+
+// ── Invite fields (same rules as the app's lib/inviteCode.ts) ─────
+const EVENTS = ['store_click', 'invite_page_view'] as const;
+type TrackEvent = (typeof EVENTS)[number];
+const CODE_RE = /^[0-9A-Z]{3,32}$/;
+const CLICK_ID_RE = /^[0-9A-Za-z_-]{6,40}$/;
+
+function pick(value: unknown, re: RegExp): string | null {
+  return typeof value === 'string' && re.test(value) ? value : null;
+}
+
+// ── PostHog, server side ─────────────────────────────────────────
+// Sent from here instead of the browser: no cookies or storage on the
+// visitor's device, nothing for an ad blocker to drop, no CSP change. The
+// click id is the distinct id, so web events join the app's
+// invite_link_opened / invite_claimed events (same click_id property).
+// Off until POSTHOG_KEY is set in Vercel.
+async function sendPostHog(event: TrackEvent, distinctId: string, props: Record<string, unknown>) {
+  const key = process.env.POSTHOG_KEY;
+  if (!key) return;
+  const host = (process.env.POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/$/, '');
+  try {
+    await fetch(`${host}/i/v0/e/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: key,
+        event,
+        distinct_id: distinctId,
+        properties: { ...props, $process_person_profile: false, source: 'web' },
+      }),
+      signal: AbortSignal.timeout(2500),
+    });
+  } catch {
+    /* best effort */
+  }
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // ── Method check ───────────────────────────────────────────────
@@ -122,13 +165,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // ── Validate platform ──────────────────────────────────────────
   const body = req.body || {};
+  const event: TrackEvent = EVENTS.includes(body.event) ? body.event : 'store_click';
+  const inviteCode = pick(body.invite_code, CODE_RE);
+  const clickId = pick(body.click_id, CLICK_ID_RE);
+  const page = sanitize(body.page, 32);
   const platform = body.platform;
   if (!platform || !['ios', 'android', 'unknown'].includes(platform)) {
     return res.status(400).json({ error: 'Invalid platform' });
   }
 
   // ── Dedup rapid-fire clicks ────────────────────────────────────
-  if (isDuplicate(ip, platform)) {
+  if (isDuplicate(ip, platform, event)) {
     return res.status(200).json({ ok: true });
   }
 
@@ -151,15 +198,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const safeLat = latitude !== null && isFinite(latitude) ? latitude : null;
   const safeLng = longitude !== null && isFinite(longitude) ? longitude : null;
 
+  // Invite page views go to PostHog only; the table keeps store clicks.
+  const phProps = {
+    platform,
+    page,
+    invite_code: inviteCode,
+    click_id: clickId,
+    referrer,
+    utm_source: utmSource,
+    utm_medium: utmMedium,
+    utm_campaign: utmCampaign,
+    country,
+  };
+  const distinctId = clickId ?? `web_${Math.random().toString(36).slice(2, 14)}`;
+  if (event === 'invite_page_view') {
+    await sendPostHog(event, distinctId, phProps);
+    return res.status(200).json({ ok: true });
+  }
+
   // ── Insert ─────────────────────────────────────────────────────
+  // Store clicks from an invite page are marked in the existing columns
+  // (no schema change): utm_source 'invite', utm_campaign the code,
+  // utm_medium the click id.
   const supabase = getAdminClient();
 
   const { error } = await supabase.from('download_clicks').insert({
     platform,
     referrer,
-    utm_source: utmSource,
-    utm_medium: utmMedium,
-    utm_campaign: utmCampaign,
+    utm_source: inviteCode ? 'invite' : utmSource,
+    utm_medium: inviteCode ? clickId : utmMedium,
+    utm_campaign: inviteCode ?? utmCampaign,
     user_agent: sanitize(ua, 512),
     ip_address: ip,
     country,
@@ -168,6 +236,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     latitude: safeLat,
     longitude: safeLng,
   });
+
+  await sendPostHog('store_click', distinctId, phProps);
 
   if (error) {
     // Don't leak internal error details

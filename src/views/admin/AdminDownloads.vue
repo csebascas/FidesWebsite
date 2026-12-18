@@ -1,7 +1,7 @@
 <template>
   <div class="downloads">
     <header class="head rise" style="--i: 0">
-      <h1 class="page-title">Downloads</h1>
+      <h1 class="page-title">Downloads and invites</h1>
     </header>
 
     <!-- Stat strip -->
@@ -47,6 +47,58 @@
           <span class="legend-item"><span class="legend-dot legend-android"></span> Android</span>
         </div>
       </div>
+    </div>
+
+    <!-- Invites: funnel, codes, partner money -->
+    <div class="section rise" style="--i: 3" v-if="inv">
+      <h2 class="section-title">Invites, last 30 days</h2>
+      <div class="funnel">
+        <div v-for="(st, i) in funnelSteps" :key="st.key" class="fstep">
+          <span class="n" :class="{ gold: i === funnelSteps.length - 1 }">{{ st.value ?? '—' }}</span>
+          <span class="l">{{ st.label }}</span>
+          <span class="rate" v-if="st.rate !== null">{{ st.rate }}%</span>
+        </div>
+      </div>
+      <p class="note" v-if="inv.funnel.pageViews === null">Page views and first opens come from PostHog and show once it's set up.</p>
+
+      <div class="table-card" v-if="inv.codes.length">
+        <div class="trow thead">
+          <span class="c-code">Code</span><span class="c-type">Type</span>
+          <span class="c-num">Store clicks</span><span class="c-num">Claimed</span>
+          <span class="c-num">First lesson</span><span class="c-num">Trial</span><span class="c-num">Paying</span>
+        </div>
+        <div v-for="c in inv.codes" :key="c.code" class="trow">
+          <span class="c-code"><b>{{ c.code }}</b><em v-if="c.name">{{ c.name }}</em></span>
+          <span class="c-type"><span class="tag" :class="c.kind">{{ c.kind === 'partner' ? 'Partner' : 'Friend' }}</span></span>
+          <span class="c-num">{{ c.clicks }}</span><span class="c-num">{{ c.claimed }}</span>
+          <span class="c-num">{{ c.firstLesson ?? '—' }}</span><span class="c-num">{{ c.trials }}</span>
+          <span class="c-num">{{ c.paying }}</span>
+        </div>
+      </div>
+      <p class="note" v-else>No invite clicks or claims yet.</p>
+    </div>
+
+    <div class="section rise" style="--i: 4" v-if="inv">
+      <h2 class="section-title">Partners: money</h2>
+      <div class="table-card" v-if="inv.partnerMoney && inv.partnerMoney.length">
+        <div class="trow thead">
+          <span class="c-code">Partner</span><span class="c-type">Month</span>
+          <span class="c-num">Sign-ups</span><span class="c-num">Paying</span>
+          <span class="c-num">Net revenue</span><span class="c-num">Share</span>
+          <span class="c-num">Owed</span><span class="c-num">Paid</span><span class="c-num">Balance</span>
+        </div>
+        <div v-for="m in inv.partnerMoney" :key="m.partner_code + m.month" class="trow">
+          <span class="c-code"><b>{{ m.partner_code }}</b><em v-if="m.creator_name">{{ m.creator_name }}</em></span>
+          <span class="c-type">{{ monthLabel(m.month) }}</span>
+          <span class="c-num">{{ m.signups }}</span><span class="c-num">{{ m.paying_users }}</span>
+          <span class="c-num">{{ usd(m.net_cents) }}</span>
+          <span class="c-num">{{ m.revenue_share_pct != null ? m.revenue_share_pct + '%' : '—' }}</span>
+          <span class="c-num">{{ usd(owed(m)) }}</span><span class="c-num">{{ usd(m.paid_cents) }}</span>
+          <span class="c-num" :class="{ due: Number(m.balance_cents) > 0 }">{{ usd(m.balance_cents) }}</span>
+        </div>
+      </div>
+      <p class="note" v-else-if="inv.partnerMoney">No partner deals set up yet.</p>
+      <p class="note" v-else>Turns on after the partner revenue update goes live.</p>
     </div>
 
     <div class="dash-grid">
@@ -164,6 +216,47 @@ function copyLink() {
   navigator.clipboard.writeText(generatedLink.value)
   copied.value = true
   setTimeout(() => { copied.value = false }, 2000)
+}
+
+const inv = computed<any>(() => data.value.invites ?? null)
+
+const funnelSteps = computed(() => {
+  const f = inv.value?.funnel ?? {}
+  const steps = [
+    { key: 'pageViews', label: 'Page views', value: f.pageViews },
+    { key: 'storeClicks', label: 'Store clicks', value: f.storeClicks },
+    { key: 'firstOpens', label: 'Opened with code', value: f.firstOpens },
+    { key: 'claimed', label: 'Claimed', value: f.claimed },
+    { key: 'firstLesson', label: 'First lesson', value: f.firstLesson },
+    { key: 'trials', label: 'Trial', value: f.trials },
+    { key: 'paying', label: 'Paying', value: f.paying },
+  ]
+  // Rate vs the closest earlier step that has a number
+  return steps.map((st, i) => {
+    let prev: number | null = null
+    for (let j = i - 1; j >= 0; j--) {
+      const v = steps[j].value
+      if (typeof v === 'number') { prev = v; break }
+    }
+    const rate = typeof st.value === 'number' && prev ? Math.round((st.value / prev) * 100) : null
+    return { ...st, rate }
+  })
+})
+
+function usd(cents: number | string | null | undefined) {
+  if (cents == null) return '—'
+  const n = Number(cents) / 100
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n % 1 ? 2 : 0 })
+}
+
+function owed(m: any) {
+  return Number(m.share_owed_cents ?? 0) + Number(m.upfront_cents ?? 0) + Number(m.per_install_cents ?? 0)
+}
+
+function monthLabel(d: string) {
+  if (!d) return d
+  const [y, mo] = d.split('-').map(Number)
+  return new Date(Date.UTC(y, mo - 1, 1)).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 const chartMax = computed(() => {
@@ -308,6 +401,30 @@ onMounted(async () => {
 .legend-ios { background: var(--gold); }
 .legend-android { background: #5C5A55; }
 
+/* Invite funnel */
+.funnel { display: flex; background: var(--surface); border-radius: 10px; padding: 16px 0; }
+.fstep { flex: 1; padding: 0 14px; border-right: 0.5px solid #242424; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fstep:last-child { border-right: none; }
+.fstep .n { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.fstep .n.gold { color: var(--gold-light); }
+.fstep .l { font-family: var(--sans); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.1px; color: var(--text-3); }
+.fstep .rate { font-family: var(--sans); font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.note { font-family: var(--sans); font-size: 11.5px; color: var(--text-3); margin: 8px 2px 12px; }
+
+/* Hairline tables */
+.table-card { background: var(--surface); border-radius: 10px; padding: 4px 14px; margin-top: 12px; overflow-x: auto; }
+.trow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--line); font-family: var(--sans); font-size: 12px; color: var(--text-2); min-width: 640px; }
+.trow:last-child { border-bottom: none; }
+.thead { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.1px; color: var(--text-3); }
+.c-code { flex: 1.6; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.c-code b { color: var(--text); font-weight: 600; letter-spacing: 0.3px; }
+.c-code em { font-style: normal; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-type { flex: 0.9; }
+.c-num { flex: 0.8; text-align: right; font-variant-numeric: tabular-nums; }
+.c-num.due { color: var(--gold-light); font-weight: 600; }
+.tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: var(--raised); color: var(--text-2); }
+.tag.partner { color: var(--gold-light); }
+
 /* Two-column layout */
 .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
 
@@ -355,6 +472,8 @@ onMounted(async () => {
 .world-map { width: 100%; height: auto; display: block; }
 
 @media (max-width: 900px) {
+  .funnel { flex-wrap: wrap; padding: 8px 0; }
+  .fstep { flex: 1 1 25%; padding: 10px 14px; border-right: none; }
   .statstrip { flex-wrap: wrap; padding: 8px 0; }
   .stat { flex: 1 1 33%; padding: 10px 20px; border-right: none; }
   .dash-grid { grid-template-columns: 1fr; }

@@ -112,6 +112,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const count = (r: PromiseSettledResult<any>) => r.status === 'fulfilled' ? r.value.count : null;
 
+  const invites = await inviteFunnel(supabase, clicks, thirtyDaysAgo);
+
   return res.status(200).json({
     total: count(totalAll),
     ios: count(totalIos),
@@ -125,5 +127,106 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     topReferrers,
     topCampaigns,
     locationPins,
+    invites,
   });
+}
+
+// ── Invite and partner funnel (last 30 days) ─────────────────────
+// Store clicks come from invite pages (utm_source 'invite', code in
+// utm_campaign). Claims come from referrals (friend codes) and
+// partner_attributions (partner codes). Trials and paying come from
+// subscription_events, the Superwall webhook log. Page views and first
+// opens live in PostHog, so they're null here.
+type Click = { utm_source: string | null; utm_campaign: string | null; created_at: string };
+
+async function inviteFunnel(supabase: ReturnType<typeof getAdminClient>, clicks: Click[], since: string) {
+  const inviteClicks = clicks.filter((c) => c.utm_source === 'invite' && c.created_at >= since);
+  const [friendsRes, partnersRes, partnerCodesRes, revenueRes] = await Promise.allSettled([
+    supabase.from('referrals')
+      .select('code, referred_user_id, claimed_at, activation_granted_at')
+      .gte('claimed_at', since).limit(5000),
+    supabase.from('partner_attributions')
+      .select('code, user_id, redeemed_at')
+      .gte('redeemed_at', since).limit(5000),
+    supabase.from('partner_codes').select('code, creator_name'),
+    supabase.rpc('admin_partner_revenue'),
+  ]);
+  const friends = friendsRes.status === 'fulfilled' ? (friendsRes.value.data ?? []) : [];
+  const partners = partnersRes.status === 'fulfilled' ? (partnersRes.value.data ?? []) : [];
+  const partnerNames = new Map<string, string>(
+    (partnerCodesRes.status === 'fulfilled' ? (partnerCodesRes.value.data ?? []) : [])
+      .map((p: { code: string; creator_name: string }) => [p.code, p.creator_name]),
+  );
+
+  type Row = { code: string; kind: 'friend' | 'partner'; name: string | null; clicks: number;
+    claimed: number; firstLesson: number | null; trials: number; paying: number; users: string[] };
+  const rows = new Map<string, Row>();
+  const row = (code: string, kind: Row['kind']) => {
+    let r = rows.get(code);
+    if (!r) {
+      r = { code, kind, name: partnerNames.get(code) ?? null, clicks: 0, claimed: 0,
+        firstLesson: kind === 'friend' ? 0 : null, trials: 0, paying: 0, users: [] };
+      rows.set(code, r);
+    }
+    return r;
+  };
+  for (const f of friends) {
+    const r = row(f.code, 'friend');
+    r.claimed++;
+    if (f.activation_granted_at) r.firstLesson = (r.firstLesson ?? 0) + 1;
+    r.users.push(f.referred_user_id);
+  }
+  for (const p of partners) {
+    const r = row(p.code, 'partner');
+    r.claimed++;
+    r.users.push(p.user_id);
+  }
+  for (const c of inviteClicks) {
+    if (!c.utm_campaign) continue;
+    row(c.utm_campaign, partnerNames.has(c.utm_campaign) ? 'partner' : 'friend').clicks++;
+  }
+
+  // Trials and paying users among everyone who claimed.
+  const userIds = [...new Set([...rows.values()].flatMap((r) => r.users))];
+  const trialUsers = new Set<string>();
+  const payingUsers = new Set<string>();
+  for (let i = 0; i < userIds.length; i += 200) {
+    const { data } = await supabase.from('subscription_events')
+      .select('user_id, event, period_type')
+      .in('user_id', userIds.slice(i, i + 200))
+      .eq('environment', 'PRODUCTION');
+    for (const e of data ?? []) {
+      if (e.event === 'initial_purchase' && e.period_type === 'TRIAL') trialUsers.add(e.user_id);
+      if (e.period_type === 'NORMAL' && (e.event === 'renewal' || e.event === 'initial_purchase')) {
+        payingUsers.add(e.user_id);
+      }
+    }
+  }
+  for (const r of rows.values()) {
+    r.trials = r.users.filter((u) => trialUsers.has(u)).length;
+    r.paying = r.users.filter((u) => payingUsers.has(u)).length;
+  }
+
+  const list = [...rows.values()]
+    .map(({ users: _u, ...r }) => r)
+    .sort((a, b) => b.claimed - a.claimed || b.clicks - a.clicks)
+    .slice(0, 50);
+  const sum = (k: 'clicks' | 'claimed' | 'trials' | 'paying') => list.reduce((n, r) => n + r[k], 0);
+
+  return {
+    funnel: {
+      pageViews: null,
+      storeClicks: inviteClicks.length,
+      firstOpens: null,
+      claimed: sum('claimed'),
+      firstLesson: friends.filter((f: { activation_granted_at: string | null }) => f.activation_granted_at).length,
+      trials: sum('trials'),
+      paying: sum('paying'),
+    },
+    codes: list,
+    // Null until the partner revenue migration is live.
+    partnerMoney: revenueRes.status === 'fulfilled' && !revenueRes.value.error
+      ? (revenueRes.value.data ?? [])
+      : null,
+  };
 }

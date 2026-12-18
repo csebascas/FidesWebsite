@@ -3,10 +3,15 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import PaperShell from '../components/PaperShell.vue'
 
-// ── Store links (same constants as Download.vue) ──────────────────────────
-const IOS_URL = 'https://apps.apple.com/us/app/fides-catholic-faith/id6761725633'
-const ANDROID_INTENT = 'intent://details?id=com.liaxo.fides#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.liaxo.fides;end'
-const ANDROID_FALLBACK = 'https://play.google.com/store/apps/details?id=com.liaxo.fides'
+import {
+  copyInviteLink,
+  inviteLink,
+  inviteReferrer,
+  iosStoreUrl,
+  makeClickId,
+  playStoreUrls,
+  track,
+} from '../lib/inviteTracking'
 
 const route = useRoute()
 const code = computed(() => String(route.params.code || '').toUpperCase().trim())
@@ -25,6 +30,36 @@ function detectPlatform(): 'ios' | 'android' | 'unknown' {
 }
 
 const platform = ref<'ios' | 'android' | 'unknown'>('unknown')
+
+// One click id per visit. Reuse the one on the link if it came with one
+// (someone forwarded a link that was already opened).
+const clickId = (() => {
+  const c = new URLSearchParams(window.location.search).get('c')
+  return c && /^[0-9A-Za-z_-]{6,40}$/.test(c) ? c : makeClickId()
+})()
+const iosUrl = computed(() => iosStoreUrl(`inv-${code.value}`))
+const play = computed(() => playStoreUrls(inviteReferrer(code.value, clickId)))
+
+function utm() {
+  const p = new URLSearchParams(window.location.search)
+  return {
+    utm_source: p.get('utm_source'),
+    utm_medium: p.get('utm_medium'),
+    utm_campaign: p.get('utm_campaign'),
+  }
+}
+
+function trackStoreClick(where: 'ios' | 'android' | 'unknown') {
+  if (notFound.value) return
+  track({
+    event: 'store_click',
+    platform: where,
+    page: 'invite',
+    invite_code: code.value,
+    click_id: clickId,
+    ...utm(),
+  })
+}
 
 async function loadInviter() {
   // Codes are variable length (friend = 6, creator codes can be longer).
@@ -56,46 +91,39 @@ async function loadInviter() {
 
 async function copyCodeToClipboard() {
   // Deferred deep linking: a Universal Link only opens the app if it's
-  // already installed. For a brand-new user, the OS can only redirect to
-  // the store, and nothing hands this URL back to the app after install.
-  // Writing the code to the visitor's own clipboard here lets the app read
-  // it back on first launch (see parseInviteCodeFromClipboard in the app
-  // repo). Requires a user-gesture context, which the download button click
-  // provides.
-  try {
-    await navigator.clipboard.writeText(code.value)
-  } catch {
-    /* no-op — best-effort; app falls back to manual code entry */
-  }
+  // already installed. For a brand-new iPhone user the app reads this link
+  // back from the clipboard on first open (InviteHandler in the app repo,
+  // only when the clipboard holds a link, so no paste prompt otherwise).
+  // Needs the button tap's user-gesture context.
+  await copyInviteLink(inviteLink(code.value, clickId))
 }
 
 function downloadAndStashCode() {
-  // Persist the code via three mechanisms so the app picks it up post-install:
-  //   1. localStorage — read by the website if user returns here after install.
-  //   2. Clipboard — read by the app on first launch (deferred deep link).
-  //   3. Append `?code=<X>` to the store URL → some attribution providers carry
-  //      it through (App Store Connect campaign tokens, Play Console install
-  //      referrer). When the universal link works (iOS / Android intent), the
-  //      OS opens the app directly with the full URL path including /i/<code>.
+  // The code reaches the app three ways:
+  //   1. Android: the Play referrer (code + click id), read on first open.
+  //   2. iPhone: the full invite link on the clipboard, read on first open.
+  //   3. Already installed: the Universal Link opens the app with /i/<code>.
+  // localStorage keeps it for a return visit to this page.
   try { localStorage.setItem('fides_invite_code', code.value) } catch { /* no-op */ }
+  trackStoreClick(platform.value)
   void copyCodeToClipboard()
 
   if (platform.value === 'ios') {
-    window.location.href = IOS_URL
+    window.location.href = iosUrl.value
   } else if (platform.value === 'android') {
     try {
-      window.location.href = ANDROID_INTENT
+      window.location.href = play.value.intent
     } catch {
-      window.location.href = ANDROID_FALLBACK
+      window.location.href = play.value.web
     }
     setTimeout(() => {
       if (!document.hidden) {
-        window.location.href = ANDROID_FALLBACK
+        window.location.href = play.value.web
       }
     }, 1500)
   } else {
     // Desktop: open the store's web page.
-    window.location.href = IOS_URL
+    window.location.href = iosUrl.value
   }
 }
 
@@ -104,8 +132,9 @@ function downloadAndroid() {
   if (detectPlatform() === 'unknown') {
     // Desktop: intent:// only works on Android, so open the Play web page.
     try { localStorage.setItem('fides_invite_code', code.value) } catch { /* no-op */ }
+    trackStoreClick('unknown')
     void copyCodeToClipboard()
-    window.location.href = ANDROID_FALLBACK
+    window.location.href = play.value.web
     return
   }
   platform.value = 'android'
@@ -129,9 +158,19 @@ const rewardLine = computed(() => {
   return serverRewardLine.value
 })
 
-onMounted(() => {
+onMounted(async () => {
   platform.value = detectPlatform()
-  void loadInviter()
+  await loadInviter()
+  if (!notFound.value) {
+    track({
+      event: 'invite_page_view',
+      platform: platform.value,
+      page: 'invite',
+      invite_code: code.value,
+      click_id: clickId,
+      ...utm(),
+    })
+  }
 })
 </script>
 
