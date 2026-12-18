@@ -69,7 +69,6 @@ const pillars = [
 
 const root = ref<HTMLElement>()
 const heroMedia = ref<HTMLElement>()
-const ctaMedia = ref<HTMLElement>()
 const active = ref(0)
 const hoverImg = ref('')
 const navDark = ref(false)
@@ -92,7 +91,6 @@ async function refreshMasks() {
   masks = []
   const small = window.innerWidth < 760
   await applyMask(heroMedia.value, { band: small ? 56 : 110, step: small ? 7 : 9 })
-  await applyMask(ctaMedia.value, { band: small ? 48 : 96, step: small ? 7 : 9, sides: { top: false, bottom: false } })
 }
 
 function tick(time: number) { lenis?.raf(time * 1000) }
@@ -187,11 +185,11 @@ onMounted(async () => {
     const lineEls = gsap.utils.toArray<HTMLElement>('.gap .line')
     const cardEls = gsap.utils.toArray<HTMLElement>('.gap .card')
     const colourEls = cardEls.map((c) => c.querySelector('.colour') as HTMLElement)
-    gsap.set(lineEls, { opacity: 0, y: 24, filter: 'blur(10px)' })
+    gsap.set(lineEls, { opacity: 0, y: 24 })
     const gapTl = gsap.timeline({ scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true } })
     lineEls.forEach((l, i) => {
-      gapTl.to(l, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.22, ease: 'power2.out' }, i + 0.04)
-      if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, filter: 'blur(10px)', duration: 0.18, ease: 'power2.in' }, i + 0.82)
+      gapTl.to(l, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, i === 0 ? 0.02 : i - 0.1)
+      if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, duration: 0.18, ease: 'power2.in' }, i + 0.78)
     })
     gapTl.to({}, { duration: 0.4 })
     cardEls.forEach((c, i) => {
@@ -385,7 +383,7 @@ function go(e: Event, id: string) {
 
       <section class="cta">
         <h2 class="split">Your faith deserves <em>more than Sunday.</em></h2>
-        <div ref="ctaMedia" class="cta-media">
+        <div class="cta-media">
           <picture class="drift">
             <source type="image/avif" :srcset="set('hands', 'avif')" sizes="(min-width: 760px) 580px, 100vw" />
             <img :src="fallback('hands')" :srcset="set('hands', 'webp')" sizes="(min-width: 760px) 580px, 100vw" alt="The hands of God and Adam from Michelangelo's Creation of Adam" loading="lazy" decoding="async" />
@@ -532,6 +530,7 @@ em { font-style: italic; color: var(--lapis); }
 .phone-col { position: relative; }
 .phone { position: sticky; top: 12vh; width: min(380px, 100%); margin-left: auto; aspect-ratio: 1040 / 1538; max-height: 76vh;
   -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.phone::before { content: ''; position: absolute; inset: 2.2% 2.2% 0; border-radius: 13.5% / 9.1%; box-shadow: 0 40px 70px -30px rgba(22, 34, 70, 0.45); }
 .phone picture { position: absolute; inset: 0; z-index: 1; opacity: 0; transform: translateY(14px) scale(0.985); transition: opacity 0.3s linear 0.45s, transform 0.9s cubic-bezier(.2,.8,.2,1); }
 .phone picture.on { z-index: 2; opacity: 1; transform: none; transition: opacity 0.5s cubic-bezier(.2,.8,.2,1), transform 0.9s cubic-bezier(.2,.8,.2,1); }
 .phone img { width: 100%; height: 100%; object-fit: contain; object-position: top; display: block; }
@@ -559,7 +558,8 @@ em { font-style: italic; color: var(--lapis); }
 /* Close */
 .cta { padding: 20vh clamp(20px, 4.4vw, 72px) 14vh; text-align: center; }
 .cta h2 { font-family: var(--serif); font-weight: 330; font-size: clamp(42px, 6vw, 96px); line-height: 1.02; letter-spacing: -0.028em; text-wrap: balance; }
-.cta-media { width: min(580px, 100%); aspect-ratio: 1080 / 520; margin: 8vh auto 6vh; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.cta-media { width: min(580px, 100%); aspect-ratio: 1080 / 520; margin: 8vh auto 6vh; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .cta-media picture, .cta-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cta-sub { font-size: 17px; color: var(--ink-2); }
 .stores { display: flex; gap: 12px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
