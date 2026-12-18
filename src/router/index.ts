@@ -28,6 +28,7 @@ const routes = [
   },
   {
     path: '/download',
+    alias: '/d/download',
     component: () => import('../views/Download.vue'),
     meta: {
       title: 'Download Fides',
@@ -170,6 +171,11 @@ const routes = [
         meta: { title: 'Feedback — Fides Admin', requiresAuth: true },
       },
     ],
+  },
+  {
+    // Old or mistyped links (e.g. /d/download) used to show a blank page.
+    path: '/:pathMatch(.*)*',
+    redirect: '/',
   },
 ]
 

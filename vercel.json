@@ -5,6 +5,18 @@
       "schedule": "0 13 * * 1"
     }
   ],
+  "redirects": [
+    {
+      "source": "/d/download",
+      "destination": "/download",
+      "permanent": false
+    },
+    {
+      "source": "/d/download/",
+      "destination": "/download",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/i/:code",
