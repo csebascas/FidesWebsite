@@ -527,7 +527,7 @@ function go(e: Event, id: string) {
           <div class="ph-screen">
             <div class="ai-top" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 3.5c-6.5.8-11.6 5.6-13 12.3L5 20.5l3.6-3.1c6.2-.9 10.4-5.9 10.9-13.9z M8.6 17.4 13 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Fides AI<i class="ai-x"></i></div>
             <p class="ai-q">{{ qa[qi].q }}</p>
-            <p class="ai-a" aria-hidden="true">{{ typed }}<span v-if="typing" class="caret"></span><small v-if="!typing && typed"> {{ qa[qi].ref }}</small></p>
+            <p class="ai-a" aria-hidden="true">{{ typed }}<span v-if="typing" class="caret"></span><small v-if="!typing && typed">&nbsp; {{ qa[qi].ref }}</small></p>
             <p class="sr" aria-live="polite">{{ typing ? '' : `${qa[qi].a} “${qa[qi].quote}” ${qa[qi].qref}` }}</p>
             <div class="ai-more" :class="{ show: !typing && typed }">
               <blockquote class="ai-quote">{{ qa[qi].quote }} <small>{{ qa[qi].qref }}</small></blockquote>
@@ -744,7 +744,7 @@ em { font-style: italic; color: var(--lapis); }
 .q:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
 .ph {
   --app: #121110; --raised: #1D1C1A; --edge: #2B2A27; --cr: #EFEAE1; --mut: #8E8A83; --lil: #A99BE0; --gold: #C8942A;
-  position: relative; justify-self: center; width: min(100%, 372px); height: 720px;
+  position: relative; justify-self: center; width: min(100%, 372px); height: 650px;
   background: var(--app); color: var(--cr); border-radius: 54px; padding: 14px 22px 26px;
   box-shadow: 0 0 0 9px #0A0A0A, 0 0 0 10.5px #3A3936, 0 50px 90px -40px rgba(22, 34, 70, 0.55);
   overflow: hidden; font-family: var(--sans);
@@ -914,7 +914,7 @@ em { font-style: italic; color: var(--lapis); }
   .ask { grid-template-columns: 1fr; padding: 12vh 20px 14vh; gap: 28px; }
   .qs { margin-top: 24px; }
   .q { font-size: 15px; padding: 11px 17px; }
-  .ph { height: 660px; border-radius: 48px; padding: 12px 18px 22px; }
+  .ph { height: 640px; border-radius: 48px; padding: 12px 18px 22px; }
   .ai-a { font-size: 19px; }
   .disp { grid-template-columns: 1fr; padding: 2vh 20px 14vh; gap: 28px; }
   .disp .ph { order: 0; }

@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans/opsz.css'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
-defineProps<{ cta?: boolean }>()
+withDefaults(defineProps<{ cta?: boolean }>(), { cta: true })
 let prevBody = ''
 let prevHtml = ''
 onMounted(() => {
@@ -27,7 +27,7 @@ onBeforeUnmount(() => {
         <svg viewBox="140 112 232 290" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M254.5 384V127h4a67 58 0 0 1 67 58" /><path d="M155 212l199 86" /><path d="M155 298l199-86" /></g></svg>
         <span>Fides</span>
       </RouterLink>
-      <RouterLink v-if="cta !== false" to="/download" class="p-pill">Get the app</RouterLink>
+      <RouterLink v-if="cta" to="/download" class="p-pill">Get the app</RouterLink>
     </header>
     <main class="p-main"><slot /></main>
     <footer class="p-foot">
