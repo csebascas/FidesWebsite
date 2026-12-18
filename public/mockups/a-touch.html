@@ -1,36 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><title>Fides mockup A, The touch</title><style>
-.pin{height:280vh;position:relative}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden}
-.band{position:absolute;left:0;right:0;top:12vh;height:54vh}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><script src="/mockups/m.js"></script><title>Fides mockup A, The touch</title><style>
+body{--bg:#0A1222;--surface:#101B31;--text:#F2E9D8;--sub:#AEB4C2;--muted:#69718A;--accent:#E0AC4A;--line:rgba(242,233,216,.13);--btn:#E0AC4A;--btnText:#1A1206}
+.pin{height:340vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#13244A 0%,#0A1222 60%)}
+.band{position:absolute;left:0;right:0;top:15svh;height:50svh}
 .half{position:absolute;inset:0;overflow:hidden;will-change:transform}
-.half.l{clip-path:inset(0 50% 0 0)}
-.half.r{clip-path:inset(0 0 0 50%)}
+.half.l{clip-path:inset(0 50% 0 0)}.half.r{clip-path:inset(0 0 0 50%)}
 .half img{position:absolute;max-width:none}
-.band::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),transparent 18%,transparent 82%,var(--bg));pointer-events:none}
-.copy{position:absolute;left:28px;right:28px;bottom:7vh;display:grid;gap:18px;max-width:760px;margin:0 auto;text-align:center;justify-items:center}
-.copy h1{font-size:clamp(34px,5vw,64px);max-width:18ch}
-.hint{position:absolute;top:70vh;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);transition:opacity .4s}
-@media (max-width:700px){.band{top:10vh;height:46vh}.copy{bottom:5vh}}
-</style></head><body>
-<nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
+.band::after{content:"";position:absolute;inset:-2px;background:linear-gradient(#0A1222,transparent 22%,transparent 78%,#0A1222),linear-gradient(90deg,#0A1222,transparent 12%,transparent 88%,#0A1222);pointer-events:none}
+.glow{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.85),rgba(224,172,74,.25) 35%,transparent 68%);mix-blend-mode:screen;opacity:0;transform:scale(.3);z-index:2;pointer-events:none}
+.pre{position:absolute;left:0;right:0;top:calc(15svh + 50svh + 4svh);text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(22px,3vw,34px);color:var(--sub);padding:0 24px}
+.copy{position:absolute;left:24px;right:24px;bottom:7svh;display:grid;gap:18px;justify-items:center;text-align:center}
+.copy h1{font-size:clamp(38px,5.6vw,76px);max-width:15ch}
+.copy .sub,.copy .ctas{opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
+.copy.on .sub,.copy.on .ctas{opacity:1;transform:none}
+.copy .ctas{justify-content:center}
+.hint{position:absolute;bottom:4svh;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:700px){.band{top:13svh;height:40svh}.pre{top:calc(13svh + 40svh + 3svh)}}
+</style></head><body><nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
 <section class="pin" id="pin"><div class="stage">
- <div class="band"><div class="half l" id="l"><img alt="" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="half r" id="r"><img alt="Michelangelo's Creation of Adam" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div></div>
+ <div class="band" id="band"><div class="half l" id="l"><img alt="" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="half r" id="r"><img alt="Michelangelo, The Creation of Adam" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="glow" id="g"></div></div>
+ <p class="pre" id="pre">Most Catholics can’t explain their own faith.</p>
+ <div class="copy" id="copy"><h1 id="h">Know your faith well enough to explain it.</h1><p class="sub">Five-minute lessons on Scripture, Church history, the sacraments and the hard questions. Then review what you learned and practice answering a skeptic.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
  <p class="hint" id="hint">Scroll</p>
- <div class="copy" id="copy"><h1>Learn your Catholic faith, five minutes a day.</h1><p class="sub">200+ lessons across 7 pillars, grounded in Scripture, the Catechism, and the Church Fathers.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
+</div></section><section class="section"><p class="eyebrow rv">How it works</p><h2 class="rv" data-d="80" style="margin-top:14px;max-width:18ch">One idea a day. It stays with you.</h2>
+<div class="steps">
+<div class="step rv" data-d="0"><p class="k">Learn</p><h3>Five minutes, one idea</h3><p>Short readings, classical art and questions that tell you right away if you got it.</p><img src="/screenshots/learn.png" alt="A Fides lesson"></div>
+<div class="step rv" data-d="120"><p class="k">Review</p><h3>Remember it for good</h3><p>Questions come back right before you’d forget them.</p><img src="/screenshots/review.png" alt="Fides review"></div>
+<div class="step rv" data-d="240"><p class="k">Test</p><h3>Not trivia</h3><p>Real questions, with answers drawn from Scripture, the Catechism and the Church Fathers.</p><img src="/screenshots/question.png" alt="A Fides question"></div>
 </div></section>
-<section class="section"><p class="eyebrow">Seven pillars</p><h2 style="margin-top:14px;max-width:16ch">Every lesson grounded in Scripture, the Catechism, and the Fathers.</h2><div class="pillars"><div><b>Foundations</b></div><div><b>Apologetics</b></div><div><b>Church History</b></div><div><b>Scripture</b></div><div><b>Science &amp; Faith</b></div><div><b>Moral Theology</b></div><div><b>Sacramental Life</b></div></div></section>
-<section class="section" style="text-align:center"><h2>Your faith deserves more than Sunday.</h2><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
-<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Art: Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer>
-<div class="tag">Mockup A &middot; The touch<a href="/mockups/">all</a></div>
-<script>function prog(el){const r=el.getBoundingClientRect();const d=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(d||1)))}const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;</script><script>
-const pin=document.getElementById('pin'),L=document.getElementById('l'),R=document.getElementById('r'),C=document.getElementById('copy'),H=document.getElementById('hint');
-const GX=.376,GY=.45,AR=3524/1599;
-function place(){const b=L.parentElement.getBoundingClientRect();const W=Math.max(b.width*1.35,b.height*AR*1.1),Hh=W/AR;
-document.querySelectorAll('.half img').forEach(i=>{i.style.width=W+'px';i.style.height=Hh+'px';i.style.left=(b.width/2-GX*W)+'px';i.style.top=(b.height/2-GY*Hh)+'px'})}
+<section class="section"><p class="eyebrow rv">200+ lessons</p><h2 class="rv" data-d="80" style="margin-top:14px">Seven pillars. Two thousand years.</h2>
+<div class="pillars rv" data-d="160"><span>Foundations</span><span>Apologetics</span><span>Church History</span><span>Scripture</span><span>Science &amp; Faith</span><span>Moral Theology</span><span>Sacramental Life</span></div></section>
+<section class="section final"><h2 class="rv">Your faith deserves<br>more than Sunday.</h2><p class="rv" data-d="100">Free to download.</p><div class="ctas rv" data-d="200" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
+<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer><div class="tag">Mockup A &middot; The touch<a href="/mockups/">all</a></div><script>
+const GX=.376,GY=.45,AR=3524/1599,band=document.getElementById('band'),L=document.getElementById('l'),R=document.getElementById('r'),G=document.getElementById('g'),P=document.getElementById('pre'),C=document.getElementById('copy'),Hn=document.getElementById('hint');
+const ws=splitWords(document.getElementById('h'));
+function place(){const b=band.getBoundingClientRect();const W=Math.max(b.width*1.3,b.height*AR*1.15),Hh=W/AR;document.querySelectorAll('.half img').forEach(i=>{i.style.width=W+'px';i.style.height=Hh+'px';i.style.left=(b.width/2-GX*W)+'px';i.style.top=(b.height/2-GY*Hh)+'px'})}
 addEventListener('resize',place);place();
-function ease(t){return 1-Math.pow(1-t,3)}
-function f(){const p=RM?1:prog(pin);const t=ease(Math.min(1,p/0.75));const gap=(1-t)*Math.min(26,innerWidth/28);
-L.style.transform='translateX('+(-gap)+'vw)';R.style.transform='translateX('+gap+'vw)';
-const c=Math.max(0,(p-0.55)/0.35);C.style.opacity=RM?1:Math.min(1,c);C.style.transform='translateY('+(1-Math.min(1,c))*24+'px)';H.style.opacity=p>0.05?0:1}
-addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
+pinned(document.getElementById('pin'),p=>{
+ const t=eio(seg(p,0,.62)),gap=(1-t)*Math.min(34,innerWidth/22),sc=1.14-.14*t;
+ L.style.transform=`translate3d(${-gap}vw,${(1-t)*3}%,0) scale(${sc})`;R.style.transform=`translate3d(${gap}vw,${-(1-t)*3}%,0) scale(${sc})`;
+ const g=seg(p,.5,.72);G.style.opacity=(g*(1-seg(p,.9,1)*.4)).toFixed(3);G.style.transform=`scale(${.3+.9*eo(g)})`;
+ P.style.opacity=1-seg(p,.42,.58);P.style.transform=`translateY(${-seg(p,.42,.58)*20}px)`;
+ showWords(ws,seg(p,.6,.82));C.classList.toggle('on',p>.84);Hn.style.opacity=1-seg(p,0,.06);
+});
 </script></body></html>

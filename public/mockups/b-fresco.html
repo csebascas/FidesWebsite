@@ -1,30 +1,43 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><title>Fides mockup B, The fresco</title><style>
-body{--bg:#F1EBDF;--text:#1F1B16;--sub:#5E574D;--muted:#8A8276;--line:rgba(31,27,22,.12)}
-.btn{background:#1F1B16;color:#F1EBDF}.btn.ghost{background:transparent;color:#1F1B16}
-.pin{height:240vh;position:relative}
-.stage{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:48px;padding:90px 48px 40px;max-width:1320px;margin:0 auto}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><script src="/mockups/m.js"></script><title>Fides mockup B, The fresco</title><style>
+body{--bg:#F0E5CF;--surface:#E8DABF;--text:#2B1D12;--sub:#6A5440;--muted:#9A8468;--accent:#B5522B;--line:rgba(43,29,18,.14);--btn:#2B1D12;--btnText:#F0E5CF}
+body{background-image:radial-gradient(rgba(120,90,50,.07) 1px,transparent 1px);background-size:4px 4px}
+.pin{height:300vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:.9fr 1.3fr;align-items:center;gap:clamp(28px,5vw,72px);padding:90px clamp(20px,4vw,56px) 40px;max-width:1400px;margin:0 auto}
 .copy{display:grid;gap:22px}
-.wall{position:relative;aspect-ratio:3524/1599;border-radius:6px;overflow:hidden;background:#E4DACA;box-shadow:0 30px 60px -30px rgba(60,40,20,.35)}
-.wall img{width:100%;height:100%;object-fit:cover}
-.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}
-.tiles i{background:#E6DCCB;transition:opacity .9s ease;border:0}
-.tiles i.on{opacity:0}
-.note{font-size:13px;color:var(--muted);margin-top:14px}
-@media (max-width:860px){.stage{grid-template-columns:1fr;padding:84px 22px 24px;gap:28px;align-content:center}.copy{order:2}}
-</style></head><body>
-<nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
+.copy h1{font-size:clamp(40px,5vw,74px)}
+.copy h1 em{font-style:italic;color:var(--accent)}
+.wall{position:relative;aspect-ratio:3524/1599;border-radius:4px;overflow:hidden;background:#E6D6B8;box-shadow:0 40px 80px -40px rgba(90,50,20,.55),0 0 0 10px #E9DCC2,0 0 0 11px rgba(43,29,18,.12)}
+.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sinopia{filter:grayscale(1) sepia(1) hue-rotate(-18deg) saturate(2.2) contrast(.9) brightness(1.08);opacity:.32;mix-blend-mode:multiply}
+.paint{clip-path:var(--clip)}
+.meta{display:flex;justify-content:space-between;margin-top:22px;font-size:13px;color:var(--muted)}
+.bar{height:3px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+@media (max-width:860px){.stage{grid-template-columns:1fr;padding:80px 20px 24px;gap:26px;align-content:center}.copy{order:2;gap:16px}.copy h1{font-size:clamp(34px,9vw,48px)}}
+</style></head><body><nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
 <section class="pin" id="pin"><div class="stage">
- <div class="copy"><p class="eyebrow">Fides</p><h1 style="font-size:clamp(36px,4.6vw,66px)">Learn your Catholic faith, five minutes a day.</h1><p class="sub">200+ lessons across 7 pillars, grounded in Scripture, the Catechism, and the Church Fathers.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
- <div><div class="wall"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg" alt="Michelangelo's Creation of Adam"><div class="tiles" id="tiles"></div></div>
- <p class="note">Fresco is painted onto wet plaster, one patch at a time. Scroll to fill it in.</p></div>
+ <div class="copy"><p class="eyebrow">Most Catholics can’t explain their own faith.</p><h1>Know your faith well enough to <em>explain it.</em></h1><p class="sub">Five-minute lessons on Scripture, Church history, the sacraments and the hard questions. Then review what you learned and practice answering a skeptic.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
+ <div><div class="wall"><img class="sinopia" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg" alt=""><canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+ <div class="meta"><span>Fresco is painted on wet plaster, one patch a day.</span><span id="n">Day 0</span></div><div class="bar"><i id="bar"></i></div></div>
+</div></section><section class="section"><p class="eyebrow rv">How it works</p><h2 class="rv" data-d="80" style="margin-top:14px;max-width:18ch">One idea a day. It stays with you.</h2>
+<div class="steps">
+<div class="step rv" data-d="0"><p class="k">Learn</p><h3>Five minutes, one idea</h3><p>Short readings, classical art and questions that tell you right away if you got it.</p><img src="/screenshots/learn.png" alt="A Fides lesson"></div>
+<div class="step rv" data-d="120"><p class="k">Review</p><h3>Remember it for good</h3><p>Questions come back right before you’d forget them.</p><img src="/screenshots/review.png" alt="Fides review"></div>
+<div class="step rv" data-d="240"><p class="k">Test</p><h3>Not trivia</h3><p>Real questions, with answers drawn from Scripture, the Catechism and the Church Fathers.</p><img src="/screenshots/question.png" alt="A Fides question"></div>
 </div></section>
-<section class="section"><p class="eyebrow">Seven pillars</p><h2 style="margin-top:14px;max-width:16ch">Every lesson grounded in Scripture, the Catechism, and the Fathers.</h2><div class="pillars"><div><b>Foundations</b></div><div><b>Apologetics</b></div><div><b>Church History</b></div><div><b>Scripture</b></div><div><b>Science &amp; Faith</b></div><div><b>Moral Theology</b></div><div><b>Sacramental Life</b></div></div></section>
-<section class="section" style="text-align:center"><h2>Your faith deserves more than Sunday.</h2><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
-<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Art: Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer>
-<div class="tag">Mockup B &middot; The fresco<a href="/mockups/">all</a></div>
-<script>function prog(el){const r=el.getBoundingClientRect();const d=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(d||1)))}const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;</script><script>
-const pin=document.getElementById('pin'),T=document.getElementById('tiles');
-const order=[5,1,6,2,4,0,7,3];const tiles=[];for(let i=0;i<8;i++){const e=document.createElement('i');T.appendChild(e);tiles.push(e)}
-function f(){const p=RM?1:prog(pin);const n=Math.round(p/0.85*8);order.forEach((idx,k)=>tiles[idx].classList.toggle('on',k<n))}
-addEventListener('scroll',f,{passive:true});f();
+<section class="section"><p class="eyebrow rv">200+ lessons</p><h2 class="rv" data-d="80" style="margin-top:14px">Seven pillars. Two thousand years.</h2>
+<div class="pillars rv" data-d="160"><span>Foundations</span><span>Apologetics</span><span>Church History</span><span>Scripture</span><span>Science &amp; Faith</span><span>Moral Theology</span><span>Sacramental Life</span></div></section>
+<section class="section final"><h2 class="rv">Your faith deserves<br>more than Sunday.</h2><p class="rv" data-d="100">Free to download.</p><div class="ctas rv" data-d="200" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
+<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer><div class="tag">Mockup B &middot; The fresco<a href="/mockups/">all</a></div><script>
+// Paint the fresco patch by patch on a canvas: each patch is an irregular shape that spreads out from its centre.
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),im=new Image();im.src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg";
+const N=12,seeds=[[.62,.25],[.36,.48],[.78,.55],[.18,.3],[.5,.72],[.9,.25],[.06,.7],[.68,.85],[.28,.85],[.45,.2],[.95,.8],[.12,.08]];
+let last=0,ready=false;im.onload=()=>{ready=true;size();draw(last)};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d}
+addEventListener('resize',()=>{size();draw(last)});
+function blob(cx,cy,rad,k){ctx.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=Math.PI/14){const w=1+.18*Math.sin(a*3+k)+.1*Math.sin(a*5+k*2);ctx.lineTo(cx+Math.cos(a)*rad*w,cy+Math.sin(a)*rad*w*.8)}ctx.closePath()}
+function draw(p){last=p;if(!ready)return;const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();
+ const per=.86/N;let done=0;seeds.forEach(([x,y],i)=>{const t=eo(seg(p,i*per,i*per+per*1.6));if(t>0){blob(x*W,y*H,t*W*.26,i*1.7);if(t>.98)done++}});
+ ctx.clip();ctx.drawImage(im,0,0,W,H);ctx.restore();
+ document.getElementById('n').textContent='Day '+Math.min(N,Math.round(seg(p,0,.86)*N));document.getElementById('bar').style.width=(seg(p,0,.9)*100)+'%'}
+pinned(document.getElementById('pin'),draw);
 </script></body></html>
