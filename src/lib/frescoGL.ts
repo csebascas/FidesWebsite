@@ -60,11 +60,11 @@ float noise(vec2 p){
 }
 float edge(vec2 p){
   vec2 e = min(p, u_size - p);
-  float de = min(e.x, e.y) + (noise(p*0.011 + u_time*0.04) - 0.5)*u_band*0.7;
+  float de = min(e.x, e.y) + (noise(p*0.011 + u_time*0.04) - 0.5)*u_band*0.35;
   float t = clamp((de - u_band*0.1)/u_band, 0., 1.);
   vec2 q = (p - u_size*0.5)/(u_size*0.5);
-  float r = length(q) + (noise(p*0.02) - 0.5)*0.25;
-  float rv = clamp((u_reveal*1.75 - r)/0.4, 0., 1.);
+  float r = length(q) + (noise(p*0.02) - 0.5)*0.2;
+  float rv = clamp((u_reveal*2.3 - r)/0.45, 0., 1.);
   return t*rv;
 }
 
@@ -98,9 +98,9 @@ void main(){
   vec3 L = normalize(vec3(u_light - p, u_size.y*0.5));
   float dif = max(dot(n, L), 0.);
   float d = length(u_light - p)/u_size.y;
-  col *= 0.8 + 0.3*dif;
+  col *= 0.86 + 0.2*dif;
   col *= 1. - 0.22*smoothstep(0.25, 1.2, d);
-  col += vec3(1., 0.8, 0.52)*exp(-d*d*5.)*mix(0.07, 0.045, u_colour);
+  col += vec3(1., 0.8, 0.52)*exp(-d*d*6.)*mix(0.045, 0.03, u_colour);
 
   // Light in the gap between the fingers; it shortens and fades as you scroll
   vec2 G = u_view.xy + u_gap*u_view.zw;
@@ -110,10 +110,13 @@ void main(){
   float al = dot(g, ax), ac = dot(g, vec2(-ax.y, ax.x));
   float len = r0*(0.15 + 0.85*u_spark);
   float fil = exp(-ac*ac/(r0*r0*0.012))*(1. - smoothstep(len*0.3, len, abs(al)));
-  float bloom = exp(-dot(g, g)/(r0*r0*3.));
-  float halo = exp(-dot(g, g)/(r0*r0*40.));
+  float bloom = exp(-dot(g, g)/(r0*r0*2.));
+  float halo = exp(-dot(g, g)/(r0*r0*22.));
   float flick = 0.88 + 0.08*sin(u_time*2.3) + 0.04*sin(u_time*6.1 + 1.3);
-  col += vec3(1., 0.84, 0.5)*(fil*0.85 + bloom*0.4 + halo*0.12)*u_spark*flick;
+  vec3 gold = vec3(1., 0.74, 0.32);
+  float sp = u_spark*flick;
+  col = mix(col, col*vec3(1.05, 0.93, 0.78), halo*0.5*sp);
+  col += gold*(fil*1.1 + bloom*0.32 + halo*0.05)*sp;
 
   // Fine grain
   col += (hash(floor(p*u_dpr) + fract(u_time)*97.) - 0.5)*0.03;
@@ -193,8 +196,7 @@ export async function startFresco(o: Opts): Promise<(() => void) | null> {
   gl.uniform4fv(U('u_detBox'), DETAIL)
   gl.uniform1f(U('u_hasDet'), detail ? 1 : 0)
   gl.uniform2fv(U('u_gap'), GAP)
-  gl.uniform1f(U('u_band'), o.small ? 56 : 110)
-  gl.uniform1f(U('u_step'), o.small ? 7 : 9)
+    gl.uniform1f(U('u_step'), o.small ? 7 : 9)
   const u = {
     size: U('u_size'), dpr: U('u_dpr'), view: U('u_view'), colour: U('u_colour'), spark: U('u_spark'),
     reveal: U('u_reveal'), time: U('u_time'), fade: U('u_fade'), lens: U('u_lens'), ca: U('u_ca'), light: U('u_light'),
@@ -214,6 +216,7 @@ export async function startFresco(o: Opts): Promise<(() => void) | null> {
     canvas.width = Math.max(1, Math.round(w * dpr))
     canvas.height = Math.max(1, Math.round(h * dpr))
     gl.viewport(0, 0, canvas.width, canvas.height)
+    gl.uniform1f(U('u_band'), Math.max(36, Math.min(100, w * 0.11)))
   }
   resize()
   const ro = new ResizeObserver(resize)
