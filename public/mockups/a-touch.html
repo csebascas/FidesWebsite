@@ -14,7 +14,7 @@ body{--bg:#0A1222;--surface:#101B31;--text:#F2E9D8;--sub:#AEB4C2;--muted:#69718A
 .copy.on .sub,.copy.on .ctas{opacity:1;transform:none}
 .copy .ctas{justify-content:center}
 .hint{position:absolute;bottom:4svh;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-@media (max-width:700px){.band{top:13svh;height:40svh}.pre{top:calc(13svh + 40svh + 3svh)}}
+@media (max-width:700px){.band{top:11svh;height:38svh}.pre{top:calc(11svh + 38svh + 3svh)}.copy{bottom:4svh;gap:14px}}
 </style></head><body><nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
 <section class="pin" id="pin"><div class="stage">
  <div class="band" id="band"><div class="half l" id="l"><img alt="" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="half r" id="r"><img alt="Michelangelo, The Creation of Adam" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"></div><div class="glow" id="g"></div></div>
@@ -40,7 +40,7 @@ pinned(document.getElementById('pin'),p=>{
  L.style.transform=`translate3d(${-gap}vw,${(1-t)*3}%,0) scale(${sc})`;R.style.transform=`translate3d(${gap}vw,${-(1-t)*3}%,0) scale(${sc})`;
  const g=seg(p,.5,.72);G.style.opacity=(g*(1-seg(p,.9,1)*.4)).toFixed(3);G.style.transform=`scale(${.3+.9*eo(g)})`;
  P.style.opacity=1-seg(p,.42,.58);P.style.transform=`translateY(${-seg(p,.42,.58)*20}px)`;
- const up=eio(seg(p,.58,.84));band.style.transform=`translate3d(0,${-9*up}vh,0) scale(${1-.16*up})`;
+ const up=eio(seg(p,.58,.84))*(innerWidth<700?0:1);band.style.transform=`translate3d(0,${-9*up}vh,0) scale(${1-.16*up})`;
  showWords(ws,seg(p,.6,.82));C.classList.toggle('on',p>.84);Hn.style.opacity=1-seg(p,0,.06);
 });
 </script></body></html>
