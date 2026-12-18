@@ -6,7 +6,7 @@ const routes = [
     path: '/',
     component: Home,
     meta: {
-      title: 'Fides — Learn the Catholic faith in 5 minutes a day',
+      title: 'Fides: Know what you believe, and why',
       description: 'Learn the Catholic faith in 5 minutes a day. 200+ lessons across 7 pillars of Catholic theology.',
     },
   },
