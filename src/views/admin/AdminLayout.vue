@@ -1,13 +1,16 @@
 <template>
   <div class="admin-layout">
-    <button class="hamburger" @click="sidebarOpen = !sidebarOpen">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
     <aside class="sidebar" :class="{ open: sidebarOpen }">
-      <router-link to="/d/dashboard" class="wordmark"><i class="glyph" aria-hidden="true"></i>Fides</router-link>
+      <router-link to="/d/dashboard" class="ws" @click="closeSidebar">
+        <span class="ws-logo"><i class="glyph" aria-hidden="true"></i></span>
+        <span class="ws-name">Fides</span>
+      </router-link>
+
+      <button class="search-trigger" @click="searchOpen = true">
+        <svg width="11" height="11" viewBox="0 0 11 11"><circle cx="4.8" cy="4.8" r="3.4" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="m7.4 7.4 2.3 2.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span class="search-trigger-text">Search</span>
+        <kbd class="search-trigger-kbd">&#8984;K</kbd>
+      </button>
 
       <nav class="sidebar-nav">
         <router-link v-for="item in NAV_TOP" :key="item.to" :to="item.to" class="nav-item" @click="closeSidebar">
@@ -15,7 +18,7 @@
           {{ item.label }}
         </router-link>
 
-        <span class="nav-section">Money &amp; partners</span>
+        <span class="nav-section">Money</span>
         <router-link v-for="item in NAV_MONEY" :key="item.to" :to="item.to" class="nav-item" @click="closeSidebar">
           <svg class="icon" width="14" height="14" viewBox="0 0 14 14" v-html="item.icon"></svg>
           {{ item.label }}
@@ -34,12 +37,6 @@
         </router-link>
       </nav>
 
-      <button class="search-trigger" @click="searchOpen = true">
-        <svg width="11" height="11" viewBox="0 0 11 11"><circle cx="4.8" cy="4.8" r="3.4" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="m7.4 7.4 2.3 2.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        <span class="search-trigger-text">Search</span>
-        <kbd class="search-trigger-kbd">&#8984;K</kbd>
-      </button>
-
       <div class="sidebar-who">
         <div class="avatar">{{ initial }}</div>
         <span class="user-email" :title="userEmail">{{ userEmail }}</span>
@@ -51,13 +48,27 @@
 
     <div class="sidebar-overlay" v-if="sidebarOpen" @click="sidebarOpen = false"></div>
 
-    <main class="main-content">
-      <router-view v-slot="{ Component }">
-        <transition name="fade" mode="out-in">
-          <component :is="Component" />
-        </transition>
-      </router-view>
-    </main>
+    <div class="main-col">
+      <header class="topbar">
+        <button class="hamburger" aria-label="Menu" @click="sidebarOpen = !sidebarOpen">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <router-link to="/d/dashboard" class="crumb-root">Fides</router-link>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-here">{{ pageName }}</span>
+        </nav>
+        <div id="topbar-actions" class="topbar-actions"></div>
+      </header>
+
+      <main class="main-content" :class="{ flush: route.meta.flush }">
+        <router-view v-slot="{ Component }">
+          <transition name="fade" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </router-view>
+      </main>
+    </div>
 
     <QuickSearch v-model="searchOpen" />
   </div>
@@ -65,7 +76,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { usePaperAdmin } from '../../lib/paperAdmin'
 import QuickSearch from '../../components/QuickSearch.vue'
 
@@ -100,6 +111,15 @@ const NAV_OPS = [
 ]
 
 const router = useRouter()
+const route = useRoute()
+
+// Breadcrumb name: the page title without the "— Fides Admin" tail, with the
+// sidebar's names for the two pages that were renamed.
+const RENAMED: Record<string, string> = { Creators: 'Partners', Downloads: 'Invites', 'System Health': 'Health' }
+const pageName = computed(() => {
+  const t = String(route.meta.title || '').split(' — ')[0].trim()
+  return RENAMED[t] || t || 'Admin'
+})
 usePaperAdmin()
 const userEmail = ref('')
 const sidebarOpen = ref(false)
@@ -142,140 +162,91 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.admin-layout {
-  display: flex;
-  min-height: 100vh;
-  background: var(--bg);
-}
+.admin-layout { display: flex; min-height: 100vh; background: var(--bg); }
 
+/* Sidebar: slim, quiet, like a workbench */
 .sidebar {
-  width: 232px;
-  min-width: 232px;
-  background: var(--bg);
+  width: 220px; min-width: 220px; background: var(--bg);
   border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 100;
-  padding: 26px 14px 16px;
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+  padding: 14px 10px 12px;
 }
-
-.wordmark {
-  display: flex; align-items: center; gap: 9px;
-  font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -0.01em;
-  color: var(--text); text-decoration: none;
-  padding: 0 10px; margin-bottom: 22px;
-}
-.wordmark .glyph {
-  display: block; width: 16px; height: 20px; flex: none; background: currentColor;
+.ws { display: flex; align-items: center; gap: 9px; padding: 6px 8px 14px; text-decoration: none; color: var(--text); }
+.ws-logo { width: 22px; height: 22px; border-radius: 6px; background: var(--text); display: grid; place-items: center; flex: none; }
+.ws-logo .glyph {
+  display: block; width: 10px; height: 13px; background: #E3E1D9;
   -webkit-mask: url('/brand/fides-mark.png') center / contain no-repeat;
   mask: url('/brand/fides-mark.png') center / contain no-repeat;
 }
-
-.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
-
-.nav-item {
-  display: flex; align-items: center; gap: 11px;
-  font-family: var(--sans); font-size: 13.5px; color: var(--text-2);
-  text-decoration: none; padding: 8px 10px; border-radius: 10px;
-  transition: color .15s ease, background .15s ease;
-}
-.nav-item .icon { flex-shrink: 0; opacity: .6; transition: opacity .15s ease; }
-.nav-item:hover { color: var(--text); background: rgba(22,34,70,0.04); }
-.nav-item.router-link-active { color: var(--text); background: rgba(22,34,70,0.07); font-weight: 500; }
-.nav-item.router-link-active .icon { opacity: 1; color: var(--gold); }
-
-.nav-section {
-  font-family: var(--sans); font-size: 10.5px; font-weight: 500;
-  text-transform: uppercase; letter-spacing: .14em; color: var(--text-3);
-  padding: 20px 10px 7px;
-}
+.ws-name { font-family: var(--sans); font-size: 14px; font-weight: 600; }
 
 .search-trigger {
-  display: flex; align-items: center; gap: 9px;
-  margin: 12px 0 10px; padding: 9px 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px; padding: 7px 10px; border-radius: 8px;
   border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--line);
   color: var(--text-3); cursor: pointer; transition: box-shadow .15s ease, color .15s ease;
 }
 .search-trigger:hover { box-shadow: inset 0 0 0 1px var(--text-3); color: var(--text-2); }
 .search-trigger-text { font-family: var(--sans); font-size: 12.5px; flex: 1; text-align: left; }
-.search-trigger-kbd { font-family: var(--sans); font-size: 10px; color: var(--text-3); }
+.search-trigger-kbd { font-family: var(--sans); font-size: 10.5px; color: var(--text-3); padding: 1px 6px; border-radius: 5px; background: var(--raised); }
 
-.sidebar-who { display: flex; align-items: center; gap: 10px; padding: 12px 6px 0; border-top: 1px solid var(--line); }
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--sans); font-size: 13px; color: var(--text-2);
+  text-decoration: none; padding: 6px 10px; border-radius: 7px;
+  transition: color .12s ease, background .12s ease;
+}
+.nav-item .icon { flex-shrink: 0; opacity: .55; transition: opacity .12s ease; }
+.nav-item:hover { color: var(--text); background: rgba(22,34,70,0.04); }
+.nav-item.router-link-active { color: var(--text); background: rgba(22,34,70,0.07); font-weight: 600; }
+.nav-item.router-link-active .icon { opacity: 1; color: var(--gold); }
+.nav-section { font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--text-3); padding: 14px 10px 4px; }
+
+.sidebar-who { display: flex; align-items: center; gap: 9px; padding: 10px 6px 0; border-top: 1px solid var(--line); }
 .avatar {
-  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
   background: var(--raised); color: var(--text-2);
-  font-family: var(--serif); font-size: 14px;
+  font-family: var(--sans); font-size: 11px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
 .user-email { flex: 1; min-width: 0; font-family: var(--sans); font-size: 11.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sign-out { background: none; border: none; padding: 5px; border-radius: 8px; color: var(--text-3); cursor: pointer; display: flex; transition: color .15s ease, background .15s ease; }
+.sign-out { background: none; border: none; padding: 5px; border-radius: 7px; color: var(--text-3); cursor: pointer; display: flex; transition: color .12s ease, background .12s ease; }
 .sign-out:hover { color: var(--text); background: rgba(22,34,70,0.05); }
 
-.main-content {
-  flex: 1;
-  padding: 48px 56px 80px;
-  overflow-y: auto;
-  margin-left: 232px;
+/* Main column: breadcrumb bar on top, page under it */
+.main-col { flex: 1; min-width: 0; margin-left: 220px; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  height: 52px; flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 0 28px; border-bottom: 1px solid var(--line);
+  background: rgba(227,225,217,0.92); backdrop-filter: blur(8px);
+  font-family: var(--sans); font-size: 13px; color: var(--text-3);
 }
-.main-content > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+.crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.crumb-root { color: var(--text-3); text-decoration: none; }
+.crumb-root:hover { color: var(--text); }
+.crumb-sep { color: var(--text-3); opacity: .6; }
+.crumb-here { color: var(--text); font-weight: 600; white-space: nowrap; }
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
-.hamburger {
-  display: none;
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 200;
-  background: var(--surface);
-  border: none;
-  border-radius: 6px;
-  padding: 10px;
-  cursor: pointer;
-  flex-direction: column;
-  gap: 4px;
-}
+.main-content { flex: 1; padding: 26px 28px 60px; }
+.main-content > * { max-width: 1240px; }
+.main-content.flush { padding: 0; }
+.main-content.flush > * { max-width: none; }
 
-.hamburger span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: var(--text-2);
-  border-radius: 1px;
-}
-
-.sidebar-overlay {
-  display: none;
-}
+.hamburger { display: none; background: none; border: 0; padding: 6px; margin-left: -6px; cursor: pointer; flex-direction: column; gap: 3px; }
+.hamburger span { display: block; width: 16px; height: 2px; background: var(--text-2); border-radius: 1px; }
+.sidebar-overlay { display: none; }
 
 @media (max-width: 768px) {
-  .hamburger {
-    display: flex;
-  }
-
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
-    background: var(--bg);
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  .sidebar-overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(22, 34, 70, 0.35);
-    z-index: 99;
-  }
-
-  .main-content {
-    margin-left: 0;
-    padding: 64px 20px 48px;
-  }
+  .hamburger { display: flex; }
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay { display: block; position: fixed; inset: 0; background: rgba(22, 34, 70, 0.35); z-index: 99; }
+  .main-col { margin-left: 0; }
+  .topbar { padding: 0 16px; }
+  .main-content { padding: 20px 16px 48px; }
 }
 </style>

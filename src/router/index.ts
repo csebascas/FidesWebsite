@@ -141,7 +141,7 @@ const routes = [
       {
         path: 'creators',
         component: () => import('../views/admin/AdminCreators.vue'),
-        meta: { title: 'Creators — Fides Admin', requiresAuth: true },
+        meta: { title: 'Creators — Fides Admin', requiresAuth: true, flush: true },
       },
       {
         path: 'creator-of-month',

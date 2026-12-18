@@ -1,109 +1,135 @@
 <template>
-  <div class="partners">
-    <header class="ph">
-      <div>
-        <h1 class="ph-title">Partners</h1>
-        <p class="ph-sub">Codes, deals and links for the people who bring you users.</p>
-      </div>
-      <button class="btn-primary" @click="createOpen = true; expanded = null">New partner</button>
-    </header>
+  <div class="pw">
+    <Teleport defer to="#topbar-actions">
+      <button class="btn-primary sm" @click="openCreate">New partner</button>
+    </Teleport>
 
-    <section class="summary">
-      <div class="sum"><span class="sum-n">{{ loading ? '—' : activeCount }}</span><span class="sum-l">Active partners</span></div>
-      <div class="sum"><span class="sum-n">{{ loading ? '—' : totals.signups }}</span><span class="sum-l">Signups</span></div>
-      <div class="sum"><span class="sum-n">{{ loading ? '—' : totals.joined }}</span><span class="sum-l">Started a plan</span></div>
-      <div class="sum"><span class="sum-n accent">{{ loading ? '—' : totals.paid }}</span><span class="sum-l">Paid</span></div>
-    </section>
-
-    <section class="list">
-      <div class="list-head">
-        <div class="seg" role="tablist">
-          <button :class="{ on: !showPaused }" @click="showPaused = false">Active</button>
-          <button :class="{ on: showPaused }" @click="showPaused = true">All<span v-if="pausedCount" class="seg-n">{{ rows.length }}</span></button>
+    <!-- Left: the list -->
+    <section class="pl">
+      <div class="pl-head">
+        <div class="chips" role="tablist">
+          <button v-for="f in FILTERS" :key="f.key" class="chip" :class="{ on: filter === f.key }" @click="filter = f.key">
+            {{ f.label }}<span class="chip-n">{{ f.key === 'active' ? activeCount : f.key === 'paused' ? pausedCount : rows.length }}</span>
+          </button>
         </div>
-        <span class="list-hint">Click a partner to edit their deal, links and details.</span>
+        <div class="pl-sum">
+          <span><b>{{ loading ? '—' : totals.signups }}</b> signups</span>
+          <span><b>{{ loading ? '—' : totals.joined }}</b> started</span>
+          <span><b class="accent">{{ loading ? '—' : totals.paid }}</b> paid</span>
+        </div>
       </div>
 
-      <div class="tbl">
-        <div class="tr th">
-          <span>Partner</span><span>Code</span><span class="r">Signups</span><span class="r">Started</span><span class="r">Paid</span><span class="r">Conv.</span><span>Status</span>
-        </div>
+      <div class="prow th">
+        <span></span><span>Partner</span><span>Code</span><span class="r">Signups</span><span class="r">Started</span><span class="r">Paid</span><span class="r">Owed</span><span>Status</span>
+      </div>
+      <div class="pl-body">
         <button
           v-for="row in visibleRows"
           :key="row.code"
-          class="tr"
-          :class="{ sel: expanded === row.code, off: !row.active }"
+          class="prow"
+          :class="{ sel: expanded === row.code && !createOpen, off: !row.active }"
           @click="openPartner(row)"
         >
-          <span class="who">
-            <span class="av" :style="row.avatar_url ? { backgroundImage: `url(${row.avatar_url})` } : {}">{{ row.avatar_url ? '' : (row.creator_name || row.code)[0] }}</span>
-            <span class="who-t"><span class="who-n">{{ row.creator_name }}</span><span v-if="row.creator_handle" class="who-h">{{ row.creator_handle }}</span></span>
-          </span>
+          <span class="av" :style="row.avatar_url ? { backgroundImage: `url(${row.avatar_url})` } : {}">{{ row.avatar_url ? '' : (row.creator_name || row.code)[0] }}</span>
+          <span class="who"><span class="who-n">{{ row.creator_name }}</span><span v-if="row.creator_handle" class="who-h">{{ row.creator_handle }}</span></span>
           <span><code class="code">{{ row.code }}</code></span>
           <span class="r tnum">{{ num(row.signups) }}</span>
           <span class="r tnum">{{ num(row.joined_pro) }}</span>
           <span class="r tnum strong">{{ num(row.paid_conversions) }}</span>
-          <span class="r tnum">{{ row.pct_paid != null ? row.pct_paid + '%' : '—' }}</span>
-          <span><span class="pill" :class="row.active ? 'pill-on' : 'pill-off'">{{ row.active ? 'Active' : 'Paused' }}</span></span>
+          <span class="r tnum" :class="{ accent: owedCents(row.code) > 0 }">{{ owedLabel(row.code) }}</span>
+          <span class="st"><i :class="row.active ? 'on' : 'off'"></i>{{ row.active ? 'Active' : 'Paused' }}</span>
         </button>
         <div v-if="!loading && visibleRows.length === 0" class="empty">No partners here yet.</div>
         <div v-if="loading" class="empty">Loading…</div>
       </div>
     </section>
 
-    <!-- Drawer: one partner -->
-    <transition name="drawer">
-      <aside v-if="selected" class="drawer" :key="selected.code">
-        <div class="dr-head">
-          <span class="av lg" :style="selected.avatar_url ? { backgroundImage: `url(${selected.avatar_url})` } : {}">{{ selected.avatar_url ? '' : (selected.creator_name || selected.code)[0] }}</span>
-          <div class="dr-id">
-            <h2 class="dr-name">{{ selected.creator_name }}</h2>
-            <span class="dr-meta"><code class="code">{{ selected.code }}</code><span v-if="selected.creator_handle"> · {{ selected.creator_handle }}</span></span>
-          </div>
-          <button class="x" aria-label="Close" @click="expanded = null">✕</button>
+    <!-- Right: one partner, always shown -->
+    <aside class="det">
+      <!-- New partner -->
+      <template v-if="createOpen">
+        <div class="dh">
+          <div class="dh-id"><h2>New partner</h2><span class="dh-meta">They get a code and an invite link right away.</span></div>
+          <button class="x" aria-label="Close" @click="closeCreate">✕</button>
         </div>
+        <div class="pane">
+          <div class="form">
+            <label class="f">Code<input v-model="newCode" placeholder="RYAN" maxlength="32" @input="newCode = newCode.toUpperCase().replace(/[^0-9A-Z]/g, '')" /></label>
+            <label class="f">Name<input v-model="newName" placeholder="Partner's name" /></label>
+            <label class="f">Handle<input v-model="newHandle" placeholder="@handle" /></label>
+            <label class="f">Pro days for friends<input v-model="newDays" placeholder="14" inputmode="numeric" /></label>
+            <label class="f wide">Picture link<input v-model="newAvatar" placeholder="https://…" /></label>
+          </div>
+          <p class="note">People who join with this code get that many days of Pro and see the Pro unlocked screen with the partner's name. Blank means 14. A change applies to new sign-ups only.</p>
+          <div class="actions">
+            <span class="err" v-if="formError">{{ formError }}</span>
+            <button class="btn-primary sm" :disabled="creating" @click="createCode">{{ creating ? 'Creating…' : 'Create partner' }}</button>
+          </div>
+        </div>
+      </template>
 
-        <div class="dr-body">
-          <!-- Numbers -->
-          <div class="block">
+      <template v-else-if="selected">
+        <div class="dh">
+          <span class="av lg" :style="selected.avatar_url ? { backgroundImage: `url(${selected.avatar_url})` } : {}">{{ selected.avatar_url ? '' : (selected.creator_name || selected.code)[0] }}</span>
+          <div class="dh-id">
+            <h2>{{ selected.creator_name }}</h2>
+            <span class="dh-meta"><code class="code">{{ selected.code }}</code><span v-if="selected.creator_handle"> · {{ selected.creator_handle }}</span><span> · </span><span class="st"><i :class="selected.active ? 'on' : 'off'"></i>{{ selected.active ? 'Active' : 'Paused' }}</span></span>
+          </div>
+        </div>
+        <div class="acts">
+          <button class="btn-primary sm" @click="copyLink(selected.code)">{{ copied === selected.code ? 'Copied' : 'Copy invite link' }}</button>
+          <button class="btn-ghost" @click="toggleActive(selected)">{{ selected.active ? 'Pause' : 'Turn on' }}</button>
+        </div>
+        <nav class="tabs" role="tablist">
+          <button v-for="t in TABS" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">
+            {{ t.label }}<span v-if="t.key === 'people'" class="tab-n">{{ (usersByCode[selected.code] || []).length }}</span>
+          </button>
+        </nav>
+
+        <div class="pane">
+          <!-- Overview -->
+          <template v-if="tab === 'overview'">
             <div class="mini">
-              <div><span class="mini-n">{{ num(selected.signups) }}</span><span class="mini-l">Signups</span></div>
-              <div><span class="mini-n">{{ num(selected.trials) }}</span><span class="mini-l">In trial</span></div>
-              <div><span class="mini-n accent">{{ num(selected.paid_conversions) }}</span><span class="mini-l">Paid</span></div>
-              <div><span class="mini-n">{{ num(selected.lapsed) }}</span><span class="mini-l">Free ended</span></div>
+              <div><b>{{ num(selected.signups) }}</b><span>Signups</span></div>
+              <div><b>{{ num(selected.trials) }}</b><span>In trial</span></div>
+              <div><b class="accent">{{ num(selected.paid_conversions) }}</b><span>Paid</span></div>
             </div>
             <div class="stack" :title="stackTitle(selected)">
               <span class="sg" :style="{ width: pctOf(selected.on_grant, selected.signups) + '%' }"></span>
-              <span class="st" :style="{ width: pctOf(selected.trials, selected.signups) + '%' }"></span>
+              <span class="stt" :style="{ width: pctOf(selected.trials, selected.signups) + '%' }"></span>
               <span class="sp" :style="{ width: pctOf(selected.paid_conversions, selected.signups) + '%' }"></span>
               <span class="sw" :style="{ width: pctOf(selected.lapsed, selected.signups) + '%' }"></span>
             </div>
-            <div class="legend"><span><i class="sg"></i>Free Pro now</span><span><i class="st"></i>Trial</span><span><i class="sp"></i>Paid</span><span><i class="sw"></i>Free ended</span></div>
-          </div>
+            <div class="legend"><span><i class="sg"></i>Free Pro now</span><span><i class="stt"></i>Trial</span><span><i class="sp"></i>Paid</span><span><i class="sw"></i>Free ended {{ num(selected.lapsed) }}</span></div>
 
-          <!-- Links -->
-          <div class="block">
             <h3 class="bt">Links</h3>
-            <div class="linkrow">
-              <div class="lr-t"><span class="lr-l">Invite link</span><span class="lr-v">joinfides.com/i/{{ selected.code }}</span></div>
-              <button class="btn-ghost" @click="copyLink(selected.code)">{{ copied === selected.code ? 'Copied' : 'Copy' }}</button>
+            <div class="kv">
+              <span class="k">Invite link</span>
+              <span class="v"><span class="linkbox">joinfides.com/i/{{ selected.code }}</span></span>
+              <span class="k">Partner page</span>
+              <span class="v">
+                <span v-if="pageLinks[selected.code]" class="linkbox">{{ pageLinks[selected.code] }}</span>
+                <span v-else-if="linkSince[selected.code]" class="muted">Made {{ formatDate(linkSince[selected.code] || '') }}. It can't be shown again.</span>
+                <span v-else class="muted">No link yet</span>
+                <span class="v-acts">
+                  <button v-if="pageLinks[selected.code]" class="btn-link" @click="copyText(pageLinks[selected.code])">Copy</button>
+                  <button class="btn-link" :disabled="pageLinkBusy" @click="makePageLink(selected.code)">{{ linkSince[selected.code] || pageLinks[selected.code] ? 'Make new link' : 'Make link' }}</button>
+                </span>
+              </span>
+              <span class="k">Deal</span>
+              <span class="v">
+                <template v-if="activeDeal(selected.code)">{{ dealSummary(activeDeal(selected.code)) }}</template>
+                <span v-else class="muted">No deal yet</span>
+                <span class="v-acts"><button class="btn-link" @click="tab = 'deal'">{{ activeDeal(selected.code) ? 'Edit' : 'Add deal' }}</button></span>
+              </span>
+              <span class="k">Owed now</span>
+              <span class="v" :class="{ accent: owedCents(selected.code) > 0 }">{{ owedLabel(selected.code) }}</span>
             </div>
-            <div class="linkrow">
-              <div class="lr-t">
-                <span class="lr-l">Private partner page</span>
-                <span v-if="pageLinks[selected.code]" class="lr-v">{{ pageLinks[selected.code] }}</span>
-                <span v-else-if="linkSince[selected.code]" class="lr-v muted">Made {{ formatDate(linkSince[selected.code] || '') }}. It can't be shown again.</span>
-                <span v-else class="lr-v muted">No link yet</span>
-              </div>
-              <button v-if="pageLinks[selected.code]" class="btn-ghost" @click="copyText(pageLinks[selected.code])">Copy</button>
-              <button class="btn-ghost" :disabled="pageLinkBusy" @click="makePageLink(selected.code)">{{ linkSince[selected.code] || pageLinks[selected.code] ? 'New link' : 'Make link' }}</button>
-            </div>
-            <p v-if="pageLinks[selected.code]" class="note">Send this one now. It's shown once, and any older link stopped working.</p>
-          </div>
+            <p v-if="pageLinks[selected.code]" class="note">Send this page link now. It's shown once, and any older link stopped working.</p>
+          </template>
 
           <!-- Deal -->
-          <div class="block">
-            <h3 class="bt">Deal</h3>
+          <template v-else-if="tab === 'deal'">
             <div v-for="d in dealsByCode[selected.code] || []" :key="d.id" class="deal" :class="{ ended: d.ends_on }">
               <div class="deal-t">
                 <span>{{ dealSummary(d) }}</span>
@@ -113,6 +139,7 @@
               <button v-if="!d.ends_on" class="btn-link" @click="endDeal(selected.code, d)">End</button>
             </div>
             <p v-if="!(dealsByCode[selected.code] || []).length" class="note">No deal yet.</p>
+            <h3 class="bt">{{ editingDealId ? 'Edit deal' : 'New deal' }}</h3>
             <div class="form">
               <label class="f wide">Type
                 <select v-model="dealForm.deal_type">
@@ -134,11 +161,43 @@
               <button v-if="editingDealId" class="btn-ghost" @click="cancelDealEdit">Cancel</button>
               <button class="btn-primary sm" :disabled="dealSaving" @click="saveDeal(selected.code)">{{ dealSaving ? 'Saving…' : (editingDealId ? 'Save deal' : 'Add deal') }}</button>
             </div>
-          </div>
+          </template>
+
+          <!-- People -->
+          <template v-else-if="tab === 'people'">
+            <div v-if="usersLoading === selected.code" class="note">Loading…</div>
+            <p v-else-if="!(usersByCode[selected.code] || []).length" class="note">No one has joined with this code yet.</p>
+            <div v-else class="people">
+              <div v-for="u in usersByCode[selected.code]" :key="u.user_id" class="person">
+                <span class="p-n">{{ u.display_name || (u.username ? '@' + u.username : 'Pilgrim') }}</span>
+                <span class="p-d">{{ formatDate(u.redeemed_at) }}</span>
+                <span class="pill" :class="'st-' + u.status">{{ statusLabel(u.status) }}</span>
+              </div>
+            </div>
+          </template>
+
+          <!-- Posts -->
+          <template v-else-if="tab === 'posts'">
+            <div v-if="trackerLoading === selected.code" class="note">Loading…</div>
+            <template v-else>
+              <div v-for="m in trackerByCode[selected.code] || []" :key="m.id || m.month" class="mrow">
+                <input v-model="m.month" type="month" class="mi month" @change="touchTracker(selected.code, m)" />
+                <label class="mi-l">Posts<input v-model.number="m.posts" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
+                <label class="mi-l">Stories<input v-model.number="m.stories" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
+                <input v-model="m.notes" class="mi notes" placeholder="Notes" @change="touchTracker(selected.code, m)" />
+                <button class="btn-link" :disabled="trackerSaving === m.id + '-' + m.month" @click="deleteTracker(selected.code, m)" aria-label="Delete month">✕</button>
+              </div>
+              <p v-if="!(trackerByCode[selected.code] || []).length" class="note">No months logged yet.</p>
+              <div class="actions">
+                <span v-if="(trackerByCode[selected.code] || []).length" class="note">{{ trackerTotals(selected.code).posts }} posts, {{ trackerTotals(selected.code).stories }} stories in all</span>
+                <button class="btn-ghost" @click="addTrackerMonth(selected.code)">Add month</button>
+                <button v-if="trackerDirty[selected.code]" class="btn-primary sm" :disabled="trackerSaving === selected.code" @click="saveTrackers(selected.code)">{{ trackerSaving === selected.code ? 'Saving…' : 'Save' }}</button>
+              </div>
+            </template>
+          </template>
 
           <!-- Details -->
-          <div class="block">
-            <h3 class="bt">Details</h3>
+          <template v-else>
             <div class="form">
               <label class="f wide">Name<input v-model="editForm.creator_name" /></label>
               <label class="f">Handle<input v-model="editForm.creator_handle" placeholder="@handle" /></label>
@@ -150,13 +209,16 @@
               <span class="ok" v-if="editSaved">Saved</span>
               <button class="btn-primary sm" :disabled="editSaving" @click="saveEdit(selected)">{{ editSaving ? 'Saving…' : 'Save details' }}</button>
             </div>
-            <div class="linkrow">
-              <div class="lr-t">
-                <span class="lr-l">Their Fides account</span>
-                <span class="lr-v" :class="{ muted: !selected.linked_user_id }">{{ selected.linked_user_id ? (selected.linked_display_name || (selected.linked_username ? '@' + selected.linked_username : shortId(selected.linked_user_id))) : 'Not linked' }}</span>
-              </div>
-              <button v-if="linkingCode !== selected.code" class="btn-ghost" @click="startLink(selected)">{{ selected.linked_user_id ? 'Change' : 'Link' }}</button>
-              <button v-if="selected.linked_user_id && linkingCode !== selected.code" class="btn-link" @click="unlink(selected)">Unlink</button>
+            <h3 class="bt">Their Fides account</h3>
+            <div class="kv">
+              <span class="k">Account</span>
+              <span class="v">
+                <span :class="{ muted: !selected.linked_user_id }">{{ selected.linked_user_id ? (selected.linked_display_name || (selected.linked_username ? '@' + selected.linked_username : shortId(selected.linked_user_id))) : 'Not linked' }}</span>
+                <span class="v-acts">
+                  <button v-if="linkingCode !== selected.code" class="btn-link" @click="startLink(selected)">{{ selected.linked_user_id ? 'Change' : 'Link' }}</button>
+                  <button v-if="selected.linked_user_id && linkingCode !== selected.code" class="btn-link" @click="unlink(selected)">Unlink</button>
+                </span>
+              </span>
             </div>
             <div v-if="linkingCode === selected.code" class="picker">
               <div class="picker-in">
@@ -174,79 +236,13 @@
               </div>
               <span v-if="linkError" class="err">{{ linkError }}</span>
             </div>
-            <div class="linkrow">
-              <div class="lr-t">
-                <span class="lr-l">Status</span>
-                <span class="lr-v">{{ selected.active ? 'Active: the code gives Pro to new sign-ups' : 'Paused: the code gives no Pro, history kept' }}</span>
-              </div>
-              <button class="btn-ghost" @click="toggleActive(selected)">{{ selected.active ? 'Pause' : 'Turn on' }}</button>
-            </div>
-          </div>
-
-          <!-- Monthly content -->
-          <div class="block">
-            <h3 class="bt">Posts per month</h3>
-            <div v-if="trackerLoading === selected.code" class="note">Loading…</div>
-            <template v-else>
-              <div v-for="m in trackerByCode[selected.code] || []" :key="m.id || m.month" class="mrow">
-                <input v-model="m.month" type="month" class="mi month" @change="touchTracker(selected.code, m)" />
-                <label class="mi-l">Posts<input v-model.number="m.posts" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
-                <label class="mi-l">Stories<input v-model.number="m.stories" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
-                <input v-model="m.notes" class="mi notes" placeholder="Notes" @change="touchTracker(selected.code, m)" />
-                <button class="btn-link" :disabled="trackerSaving === m.id + '-' + m.month" @click="deleteTracker(selected.code, m)" aria-label="Delete month">✕</button>
-              </div>
-              <p v-if="!(trackerByCode[selected.code] || []).length" class="note">No months logged yet.</p>
-              <div class="actions">
-                <span v-if="(trackerByCode[selected.code] || []).length" class="note">{{ trackerTotals(selected.code).posts }} posts, {{ trackerTotals(selected.code).stories }} stories in all</span>
-                <button class="btn-ghost" @click="addTrackerMonth(selected.code)">Add month</button>
-                <button v-if="trackerDirty[selected.code]" class="btn-primary sm" :disabled="trackerSaving === selected.code" @click="saveTrackers(selected.code)">{{ trackerSaving === selected.code ? 'Saving…' : 'Save' }}</button>
-              </div>
-            </template>
-          </div>
-
-          <!-- People -->
-          <div class="block">
-            <h3 class="bt">People who joined <span class="bt-n">{{ (usersByCode[selected.code] || []).length }}</span></h3>
-            <div v-if="usersLoading === selected.code" class="note">Loading…</div>
-            <p v-else-if="!(usersByCode[selected.code] || []).length" class="note">No one has joined with this code yet.</p>
-            <div v-else class="people">
-              <div v-for="u in usersByCode[selected.code]" :key="u.user_id" class="person">
-                <span class="p-n">{{ u.display_name || (u.username ? '@' + u.username : 'Pilgrim') }}</span>
-                <span class="p-d">{{ formatDate(u.redeemed_at) }}</span>
-                <span class="pill" :class="'st-' + u.status">{{ statusLabel(u.status) }}</span>
-              </div>
-            </div>
-          </div>
+            <p class="note">{{ selected.active ? 'Active: the code gives Pro to new sign-ups.' : 'Paused: the code gives no Pro. History is kept.' }}</p>
+          </template>
         </div>
-      </aside>
-    </transition>
+      </template>
 
-    <!-- Drawer: new partner -->
-    <transition name="drawer">
-      <aside v-if="createOpen" class="drawer">
-        <div class="dr-head">
-          <div class="dr-id"><h2 class="dr-name">New partner</h2><span class="dr-meta">They get a code and an invite link right away.</span></div>
-          <button class="x" aria-label="Close" @click="createOpen = false">✕</button>
-        </div>
-        <div class="dr-body">
-          <div class="block">
-            <div class="form">
-              <label class="f">Code<input v-model="newCode" placeholder="RYAN" maxlength="32" @input="newCode = newCode.toUpperCase().replace(/[^0-9A-Z]/g, '')" /></label>
-              <label class="f">Name<input v-model="newName" placeholder="Partner's name" /></label>
-              <label class="f">Handle<input v-model="newHandle" placeholder="@handle" /></label>
-              <label class="f">Pro days for friends<input v-model="newDays" placeholder="14" inputmode="numeric" /></label>
-              <label class="f wide">Picture link<input v-model="newAvatar" placeholder="https://…" /></label>
-            </div>
-            <p class="note">People who join with this code get that many days of Pro and see the Pro unlocked screen with the partner's name. Blank means 14. A change applies to new sign-ups only.</p>
-            <div class="actions">
-              <span class="err" v-if="formError">{{ formError }}</span>
-              <button class="btn-primary sm" :disabled="creating" @click="createCode">{{ creating ? 'Creating…' : 'Create partner' }}</button>
-            </div>
-          </div>
-        </div>
-      </aside>
-    </transition>
-    <div v-if="selected || createOpen" class="scrim" @click="expanded = null; createOpen = false"></div>
+      <div v-else class="pane"><p class="note">{{ loading ? 'Loading…' : 'Pick a partner on the left, or make a new one.' }}</p></div>
+    </aside>
   </div>
 </template>
 
@@ -259,11 +255,60 @@ const LINK_BASE = 'https://joinfides.com/i/'
 const loading = ref(true)
 const rows = ref<any[]>([])
 // Paused partners stay in the database with their history; they're just out of the way here.
-const showPaused = ref(false)
+type FilterKey = 'active' | 'paused' | 'all'
+const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: 'active', label: 'Active' },
+  { key: 'paused', label: 'Paused' },
+  { key: 'all', label: 'All' },
+]
+const filter = ref<FilterKey>('active')
+type TabKey = 'overview' | 'deal' | 'people' | 'posts' | 'details'
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'deal', label: 'Deal' },
+  { key: 'people', label: 'People' },
+  { key: 'posts', label: 'Posts' },
+  { key: 'details', label: 'Details' },
+]
+const tab = ref<TabKey>('overview')
 const pausedCount = computed(() => rows.value.filter((r) => !r.active).length)
 const activeCount = computed(() => rows.value.filter((r) => r.active).length)
 const createOpen = ref(false)
-const visibleRows = computed(() => (showPaused.value ? rows.value : rows.value.filter((r) => r.active)))
+const visibleRows = computed(() =>
+  filter.value === 'all' ? rows.value : rows.value.filter((r) => (filter.value === 'active' ? r.active : !r.active)),
+)
+
+// Money owed per partner, from the partner revenue report (null until that report exists).
+const moneyByCode = ref<Record<string, number> | null>(null)
+async function loadMoney() {
+  try {
+    const res = await fetch('/api/downloads/stats')
+    if (!res.ok) return
+    const list = (await res.json())?.invites?.partnerMoney
+    if (!Array.isArray(list)) return
+    const out: Record<string, number> = {}
+    for (const m of list) out[m.partner_code] = (out[m.partner_code] ?? 0) + (Number(m.balance_cents) || 0)
+    moneyByCode.value = out
+  } catch { /* column shows a dash */ }
+}
+function owedCents(code: string): number {
+  return moneyByCode.value?.[code] ?? 0
+}
+function owedLabel(code: string): string {
+  if (!moneyByCode.value) return '—'
+  const c = owedCents(code)
+  return c > 0 ? `$${(c / 100).toFixed(2).replace(/\.00$/, '')}` : '$0'
+}
+function activeDeal(code: string): any {
+  return (dealsByCode.value[code] || []).find((d: any) => !d.ends_on) || null
+}
+function openCreate() {
+  createOpen.value = true
+}
+function closeCreate() {
+  createOpen.value = false
+  if (!selected.value && visibleRows.value[0]) openPartner(visibleRows.value[0])
+}
 
 const newCode = ref('')
 const newName = ref('')
@@ -555,7 +600,8 @@ async function copyText(text: string) {
 
 function openPartner(row: any) {
   createOpen.value = false
-  if (expanded.value === row.code) { expanded.value = null; return }
+  if (expanded.value === row.code) return
+  tab.value = 'overview'
   startEdit(row)
   toggleExpand(row.code)
 }
@@ -640,6 +686,8 @@ async function load() {
   })
   rows.value = data ?? []
   loading.value = false
+  // The right pane always shows someone: keep the current pick, else the first in the list.
+  if (!createOpen.value && !selected.value && visibleRows.value[0]) openPartner(visibleRows.value[0])
 }
 
 async function createCode() {
@@ -862,136 +910,145 @@ function trackerTotals(code: string): { posts: number; stories: number } {
   )
 }
 
-onMounted(load)
+onMounted(() => { load(); loadMoney() })
 </script>
-
 <style scoped>
-.partners { max-width: 1040px; }
+/* Workbench split: list on the left, the chosen partner on the right */
+.pw { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: calc(100vh - 52px); font-family: var(--sans); color: var(--text); }
 
-.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-.ph-title { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.05; letter-spacing: -0.01em; margin: 0; color: var(--text); }
-.ph-sub { margin: 8px 0 0; font-size: 14px; color: var(--text-2); }
-
-.btn-primary { font-family: var(--sans); font-size: 13px; font-weight: 500; color: #EFEAE1; background: var(--text); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; transition: background .15s ease; white-space: nowrap; }
+.btn-primary { font-family: var(--sans); font-size: 13px; font-weight: 600; color: #EFEAE1; background: var(--text); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; transition: background .15s ease; white-space: nowrap; }
 .btn-primary:hover:not(:disabled) { background: var(--gold); }
 .btn-primary:disabled { opacity: .5; cursor: default; }
-.btn-primary.sm { padding: 8px 15px; font-size: 12.5px; }
-.btn-ghost { font-family: var(--sans); font-size: 12.5px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; cursor: pointer; white-space: nowrap; transition: border-color .15s ease, background .15s ease; }
-.btn-ghost:hover:not(:disabled) { border-color: var(--text-3); background: rgba(22,34,70,0.03); }
+.btn-primary.sm { padding: 7px 12px; font-size: 12.5px; }
+.btn-ghost { font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; transition: border-color .15s ease; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--text-3); }
 .btn-ghost:disabled { opacity: .5; cursor: default; }
-.btn-link { font-family: var(--sans); font-size: 12.5px; color: var(--gold); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.btn-link { font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: var(--gold); background: none; border: 0; padding: 2px; cursor: pointer; }
 .btn-link:hover:not(:disabled) { text-decoration: underline; }
+.btn-link:disabled { opacity: .5; cursor: default; }
 
-.summary { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 32px; }
-.sum { padding: 18px 0 16px; display: flex; flex-direction: column; gap: 6px; }
-.sum + .sum { padding-left: 22px; border-left: 1px solid var(--line); }
-.sum-n { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-.sum-l, .mini-l, .lr-l { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
-.accent { color: var(--gold); }
+/* List */
+.pl { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pl-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; gap: 6px; }
+.chip { font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: var(--text-2); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip:hover { border-color: var(--text-3); }
+.chip.on { background: var(--text); border-color: var(--text); color: #EFEAE1; }
+.chip-n { font-size: 11.5px; opacity: .7; font-variant-numeric: tabular-nums; }
+.pl-sum { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+.pl-sum b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.pl-body { overflow-y: auto; flex: 1; }
 
-.list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.list-hint { font-size: 12.5px; color: var(--text-3); }
-.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(22,34,70,0.06); }
-.seg button { font-family: var(--sans); font-size: 12.5px; color: var(--text-2); background: none; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(22,34,70,0.12); }
-.seg-n { font-size: 11px; color: var(--text-3); }
-
-.tbl { border-top: 1px solid var(--line); }
-.tr { display: grid; grid-template-columns: minmax(200px, 2.2fr) 1fr 0.8fr 0.8fr 0.7fr 0.7fr 0.9fr; align-items: center; gap: 12px; width: 100%; padding: 13px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-family: var(--sans); font-size: 13.5px; color: var(--text); cursor: pointer; transition: background .12s ease; }
-.tr:hover { background: rgba(22,34,70,0.035); }
-.tr.sel { background: rgba(38,71,148,0.07); }
-.tr.off { color: var(--text-3); }
-.tr.th { cursor: default; padding-top: 10px; padding-bottom: 10px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
-.tr.th:hover { background: none; }
+.prow { display: grid; grid-template-columns: 28px 1.4fr 80px 72px 72px 60px 80px 86px; gap: 12px; align-items: center; width: 100%; padding: 10px 20px; border: 0; border-bottom: 1px solid rgba(22,34,70,0.07); background: none; text-align: left; font-family: var(--sans); font-size: 13px; color: var(--text); cursor: pointer; transition: background .12s ease; position: relative; }
+.prow:hover { background: rgba(22,34,70,0.035); }
+.prow.sel { background: rgba(38,71,148,0.07); box-shadow: inset 2px 0 0 var(--gold); }
+.prow.off .who-n, .prow.off .tnum { color: var(--text-3); }
+.prow.th { cursor: default; padding-top: 9px; padding-bottom: 9px; font-size: 11.5px; font-weight: 500; color: var(--text-3); border-bottom: 1px solid var(--line); background: var(--surface); }
+.prow.th:hover { background: var(--surface); }
 .r { text-align: right; }
 .tnum { font-variant-numeric: tabular-nums; }
 .strong { font-weight: 600; }
-.who { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.who-t { display: flex; flex-direction: column; min-width: 0; }
+.accent { color: var(--gold); }
+.who { display: flex; flex-direction: column; min-width: 0; }
 .who-n { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who-h { font-size: 12px; color: var(--text-3); }
-.av { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--raised) center/cover no-repeat; display: grid; place-items: center; font-family: var(--serif); font-size: 14px; color: var(--text-2); text-transform: uppercase; }
-.av.lg { width: 46px; height: 46px; font-size: 20px; }
-.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: .02em; color: var(--text-2); background: rgba(22,34,70,0.05); padding: 2px 7px; border-radius: 6px; }
-.pill { display: inline-block; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(22,34,70,0.06); color: var(--text-2); white-space: nowrap; }
-.pill-on { background: rgba(47,122,75,0.12); color: #2F7A4B; }
-.pill-off { background: rgba(22,34,70,0.06); color: var(--text-3); }
-.st-paid { background: rgba(38,71,148,0.12); color: var(--gold); }
-.st-trial { background: rgba(47,122,75,0.12); color: #2F7A4B; }
-.st-lapsed { color: var(--text-3); }
-.empty { padding: 28px 10px; font-size: 13px; color: var(--text-3); }
+.who-h { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--raised) center/cover no-repeat; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; }
+.av.lg { width: 44px; height: 44px; font-size: 17px; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--text-2); background: rgba(22,34,70,0.05); padding: 2px 6px; border-radius: 5px; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.st i { width: 7px; height: 7px; border-radius: 50%; }
+.st i.on { background: #2F7A4B; }
+.st i.off { background: #9AA0B8; }
+.empty { padding: 28px 20px; font-size: 13px; color: var(--text-3); }
 
-.scrim { position: fixed; inset: 0; background: rgba(22,34,70,0.18); z-index: 40; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); z-index: 41; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -18px 0 40px -20px rgba(22,34,70,0.25); display: flex; flex-direction: column; }
-.drawer-enter-active, .drawer-leave-active { transition: transform .26s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
-.drawer-enter-from, .drawer-leave-to { transform: translateX(24px); opacity: 0; }
-.dr-head { display: flex; align-items: center; gap: 14px; padding: 22px 26px 18px; border-bottom: 1px solid var(--line); }
-.dr-id { flex: 1; min-width: 0; }
-.dr-name { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0 0 4px; color: var(--text); }
-.dr-meta { font-size: 12.5px; color: var(--text-3); }
-.x { background: none; border: 0; font-size: 15px; color: var(--text-3); cursor: pointer; padding: 6px; border-radius: 8px; }
+/* Detail pane */
+.det { background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.dh { display: flex; align-items: center; gap: 12px; padding: 18px 20px 12px; }
+.dh-id { flex: 1; min-width: 0; }
+.dh h2 { font-family: var(--sans); font-size: 17px; font-weight: 600; margin: 0 0 3px; letter-spacing: -0.2px; }
+.dh-meta { font-size: 12.5px; color: var(--text-3); display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.x { background: none; border: 0; font-size: 14px; color: var(--text-3); cursor: pointer; padding: 6px; border-radius: 7px; }
 .x:hover { color: var(--text); background: rgba(22,34,70,0.05); }
-.dr-body { overflow-y: auto; padding: 4px 26px 40px; }
-.block { padding: 20px 0; border-bottom: 1px solid var(--line); }
-.block:last-child { border-bottom: 0; }
-.bt { font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 12px; display: flex; gap: 8px; }
-.bt-n { color: var(--text-2); }
+.acts { display: flex; gap: 8px; padding: 0 20px 14px; }
+.tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+.tabs button { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--text-3); background: none; border: 0; padding: 9px 8px; cursor: pointer; position: relative; display: inline-flex; gap: 5px; align-items: center; }
+.tabs button:hover { color: var(--text); }
+.tabs button.on { color: var(--text); }
+.tabs button.on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gold); }
+.tab-n { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.pane { overflow-y: auto; flex: 1; padding: 16px 20px 40px; }
+.bt { font-family: var(--sans); font-size: 13px; font-weight: 600; margin: 22px 0 10px; color: var(--text); }
 
-.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-.mini > div { display: flex; flex-direction: column; gap: 4px; }
-.mini-n { font-family: var(--serif); font-size: 24px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.mini { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--bg); margin-bottom: 12px; }
+.mini > div { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.mini > div + div { border-left: 1px solid var(--line); }
+.mini b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mini span { font-size: 12px; color: var(--text-3); }
 .stack { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(22,34,70,0.08); }
 .stack span { height: 100%; }
-.sg { background: #9AA0B8; } .st { background: #2F7A4B; } .sp { background: #264794; } .sw { background: #D3CFC3; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11.5px; color: var(--text-3); }
-.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.sg { background: #9AA0B8; }
+.stt { background: #2F7A4B; }
+.sp { background: #264794; }
+.sw { background: #D3CFC3; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; font-size: 11.5px; color: var(--text-3); }
+.legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 
-.linkrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
-.linkrow + .linkrow { border-top: 1px dashed var(--line); }
-.lr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.lr-v { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: 100px 1fr; font-size: 13px; }
+.kv .k, .kv .v { padding: 9px 0; border-bottom: 1px solid rgba(22,34,70,0.07); }
+.kv .k { color: var(--text-3); }
+.kv .v { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; overflow-wrap: anywhere; }
+.v-acts { display: inline-flex; gap: 8px; margin-left: auto; }
+.linkbox { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; color: var(--text-2); overflow-wrap: anywhere; }
 .muted { color: var(--text-3); }
 .mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
-.note { font-size: 12.5px; color: var(--text-3); margin: 6px 0 0; line-height: 1.5; }
+.note { font-size: 12.5px; color: var(--text-3); margin: 8px 0 0; line-height: 1.5; }
 
-.deal { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--surface); }
+.deal { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
 .deal.ended { opacity: .55; }
-.deal-t { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text); }
+.deal-t { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .deal-n { font-size: 12px; color: var(--text-3); }
 
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 12px; }
-.f { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 12px; margin-top: 4px; }
+.f { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
 .f.wide { grid-column: 1 / -1; }
-.f input, .f select, .picker input, .mi { font-family: var(--sans); font-size: 13.5px; color: var(--text); background: var(--surface); border: 1px solid transparent; box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; padding: 9px 11px; outline: none; transition: box-shadow .15s ease; width: 100%; box-sizing: border-box; }
-.f input:focus, .f select:focus, .picker input:focus, .mi:focus { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.f input, .f select, .picker input, .mi { font-family: var(--sans); font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; width: 100%; box-sizing: border-box; }
+.f input:focus, .f select:focus, .picker input:focus, .mi:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(38,71,148,0.12); }
 .actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .actions .note { margin: 0 auto 0 0; }
 .err { font-size: 12.5px; color: #B3261E; margin-right: auto; }
 .ok { font-size: 12.5px; color: #2F7A4B; }
 
-.picker { margin: 4px 0 8px; }
+.picker { margin: 8px 0; }
 .picker-in { display: flex; gap: 8px; align-items: center; }
-.picker-list { margin-top: 6px; border-radius: 10px; background: var(--surface); overflow: hidden; }
-.picker-row { display: flex; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; font-family: var(--sans); font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
+.picker-list { margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
+.picker-row { display: flex; gap: 10px; width: 100%; padding: 8px 11px; border: 0; border-bottom: 1px solid rgba(22,34,70,0.07); background: none; font-family: var(--sans); font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
 .picker-row:hover { background: rgba(38,71,148,0.06); }
 
-.mrow { display: grid; grid-template-columns: 130px 86px 86px 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
-.mi-l { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: var(--text-3); }
-.mi { padding: 7px 9px; font-size: 13px; }
+.mrow { display: grid; grid-template-columns: 1.3fr 0.8fr 0.8fr; gap: 8px; align-items: end; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(22,34,70,0.07); }
+.mrow .notes { grid-column: 1 / 3; }
+.mi-l { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-3); }
+.mi { padding: 6px 8px; }
 
 .people { display: flex; flex-direction: column; }
-.person { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.person { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(22,34,70,0.07); font-size: 13px; }
 .person:last-child { border-bottom: 0; }
-.p-n { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-d { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: rgba(22,34,70,0.06); color: var(--text-2); white-space: nowrap; }
+.st-paid { background: rgba(38,71,148,0.12); color: var(--gold); }
+.st-trial { background: rgba(47,122,75,0.12); color: #2F7A4B; }
+.st-lapsed { color: var(--text-3); }
 
-@media (max-width: 760px) {
-  .ph { flex-direction: column; align-items: flex-start; }
-  .summary { grid-template-columns: 1fr 1fr; }
-  .sum:nth-child(3) { padding-left: 0; border-left: 0; }
-  .tr { grid-template-columns: 1.6fr 0.6fr 0.6fr 0.8fr; }
-  .tr > :nth-child(2), .tr > :nth-child(4), .tr > :nth-child(6) { display: none; }
-  .list-hint { display: none; }
-  .mrow { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1180px) {
+  .prow { grid-template-columns: 28px 1.4fr 72px 64px 64px 52px 72px; }
+  .prow > :nth-child(8) { display: none; }
+}
+@media (max-width: 900px) {
+  .pw { grid-template-columns: 1fr; height: auto; }
+  .pl-body, .pane { overflow: visible; }
+  .det { border-left: 0; border-top: 1px solid var(--line); }
+  .pl-sum { display: none; }
+  .prow { grid-template-columns: 28px 1fr 60px 52px 64px; }
+  .prow > :nth-child(3), .prow > :nth-child(5), .prow > :nth-child(8) { display: none; }
 }
 </style>
