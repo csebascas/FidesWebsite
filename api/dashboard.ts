@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getAdminClient } from './_lib/supabase.js';
 import { verifyAdmin } from './_lib/auth.js';
 import { fetchRelease15Firebase } from './_lib/ga4.js';
+import { fetchInsights } from './_lib/posthog.js';
 import { fetchSuperwallMetrics, fetchPaywallAnalytics, fetchPlatformRevenue, getSuperwallError } from './_lib/superwall.js';
 
 // Every dashboard tab switch previously re-ran its full RPC (and, for
@@ -42,6 +43,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const view = typeof req.query.view === 'string' ? req.query.view : 'default';
 
   try {
+    if (view === 'insights') {
+      const body = await cached('insights', async () => {
+        const [insights, superwall, paywalls] = await Promise.all([
+          fetchInsights(),
+          fetchSuperwallMetrics(),
+          fetchPaywallAnalytics(),
+        ]);
+        return { posthog: insights, superwall, paywalls, superwall_error: superwall == null || paywalls == null ? getSuperwallError() : null };
+      });
+      res.setHeader('Cache-Control', 'private, max-age=30');
+      return res.status(200).json(body);
+    }
+
     if (view === 'revenue') {
       const body = await cached('revenue', async () => {
         const [{ data, error }, superwall, paywalls, platformRevenue] = await Promise.all([

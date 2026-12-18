@@ -28,6 +28,8 @@
       </div>
     </div>
 
+    <GrowthOverview />
+
     <!-- North-star -->
     <h2 class="section-title rise" style="--i: 1">North-star</h2>
     <div class="ns-grid rise" style="--i: 1">
@@ -191,6 +193,7 @@ import { ref, computed, onMounted } from 'vue'
 import { cachedFetch } from '../../lib/apiCache'
 import Sparkline from '../../components/charts/Sparkline.vue'
 import LineChart from '../../components/charts/LineChart.vue'
+import GrowthOverview from '../../components/admin/GrowthOverview.vue'
 
 const loading = ref(true)
 const loadError = ref('')
