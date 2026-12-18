@@ -9,6 +9,7 @@ import '@fontsource-variable/newsreader/opsz.css'
 import '@fontsource-variable/newsreader/opsz-italic.css'
 import '@fontsource-variable/dm-sans/opsz.css'
 import { halftoneMask } from '../lib/halftone'
+import { startFresco } from '../lib/frescoGL'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -57,6 +58,23 @@ const steps = [
   { screen: 'history', title: '2,000 years, one story.', body: 'Councils, saints and turning points on one timeline, from the apostles to today.' },
   { screen: 'review', title: 'Learn it for good.', body: 'Short reviews bring back what you learned, so it stays with you.' },
 ]
+const qa = [
+  {
+    q: 'Is Jesus really present in the Eucharist?',
+    a: 'Yes. The Church teaches that the bread and wine become the Body and Blood of Christ, together with his soul and divinity. Jesus said, “Whoever eats my flesh and drinks my blood has eternal life.” Christians were writing the same thing by about the year 110.',
+    src: ['Catechism 1374', 'John 6:54', 'St. Ignatius of Antioch, Letter to the Smyrnaeans 7'],
+  },
+  {
+    q: 'Do Catholics worship Mary?',
+    a: 'No. Worship belongs to God alone. Catholics honor Mary as the Mother of God and ask her to pray for them. She said it herself: “All generations will call me blessed.”',
+    src: ['Catechism 971', 'Luke 1:48'],
+  },
+  {
+    q: 'Why confess to a priest?',
+    a: 'Because Jesus gave his apostles the power to forgive sins in his name. After the Resurrection he told them, “Whose sins you forgive are forgiven them.” Bishops and priests carry on that work today.',
+    src: ['John 20:22–23', 'Catechism 1461'],
+  },
+]
 const pillars = [
   { name: 'Foundations', img: 'sun-wide' },
   { name: 'Apologetics', img: 'sibyl' },
@@ -72,6 +90,26 @@ const heroMedia = ref<HTMLElement>()
 const active = ref(0)
 const hoverImg = ref('')
 const navDark = ref(false)
+const domEl = ref<HTMLElement>()
+const qi = ref(0)
+const typed = ref('')
+const typing = ref(false)
+let typeTimer: number | undefined
+let stopGL: (() => void) | null = null
+function ask(i: number, instant = false) {
+  qi.value = i
+  clearInterval(typeTimer)
+  const words = qa[i].a.split(' ')
+  if (instant) { typed.value = qa[i].a; typing.value = false; return }
+  let n = 0
+  typed.value = ''
+  typing.value = true
+  typeTimer = window.setInterval(() => {
+    n++
+    typed.value = words.slice(0, n).join(' ')
+    if (n >= words.length) { clearInterval(typeTimer); typing.value = false }
+  }, 42)
+}
 let lenis: Lenis | null = null
 let ctx: gsap.Context | null = null
 let masks: string[] = []
@@ -90,7 +128,7 @@ async function refreshMasks() {
   masks.forEach((u) => URL.revokeObjectURL(u))
   masks = []
   const small = window.innerWidth < 760
-  await applyMask(heroMedia.value, { band: small ? 56 : 110, step: small ? 7 : 9 })
+  await applyMask(domEl.value, { band: small ? 56 : 110, step: small ? 7 : 9 })
 }
 
 function tick(time: number) { lenis?.raf(time * 1000) }
@@ -108,7 +146,7 @@ onMounted(async () => {
   ro = new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(refreshMasks, 200) })
   if (heroMedia.value) ro.observe(heroMedia.value)
 
-  if (reduce) return
+  if (reduce) { ask(0, true); return }
 
   lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.9 })
   lenis.on('scroll', ScrollTrigger.update)
@@ -122,6 +160,7 @@ onMounted(async () => {
     const seen = sessionStorage.getItem('fides-intro') === '1'
     sessionStorage.setItem('fides-intro', '1')
     const heroSplit = SplitText.create('.hero h1', { type: 'lines', mask: 'lines', linesClass: 'ln' })
+    const fx = { reveal: 0, spark: 1 }
     const intro = gsap.timeline({ defaults: { ease: 'expo.out' } })
     if (!seen) {
       intro
@@ -135,11 +174,13 @@ onMounted(async () => {
           gsap.to(box, { x: r.left + r.width / 2 - (b.left + b.width / 2), y: r.top + r.height / 2 - (b.top + b.height / 2), width: r.width, height: r.height, duration: 1.1, ease: 'expo.inOut' })
         })
         .to('.loader', { backgroundColor: 'rgba(227,225,217,0)', duration: 0.8, ease: 'power2.inOut' }, '+=0.35')
-        .fromTo('.hero-media', { clipPath: 'inset(18% 18% 18% 18%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut' }, '<-0.1')
+        .fromTo('.hero .dom', { clipPath: 'inset(18% 18% 18% 18%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut' }, '<-0.1')
+        .fromTo(fx, { reveal: 0 }, { reveal: 1, duration: 1.6, ease: 'expo.inOut' }, '<')
         .to('.loader', { autoAlpha: 0, duration: 0.4 }, '-=0.3')
     } else {
       gsap.set('.loader', { autoAlpha: 0 })
-      intro.fromTo('.hero-media', { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.out' })
+      intro.fromTo('.hero .dom', { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.out' })
+        .fromTo(fx, { reveal: 0.25 }, { reveal: 1, duration: 1.6, ease: 'expo.out' }, 0)
     }
     intro
       .from(heroSplit.lines, { yPercent: 105, duration: 1.1, stagger: 0.08 }, seen ? 0.1 : '-=0.9')
@@ -177,9 +218,29 @@ onMounted(async () => {
     })
       .fromTo(zoom, { x: () => hero.from.x, y: () => hero.from.y, scale: () => hero.from.scale }, { x: () => hero.to.x, y: () => hero.to.y, scale: () => hero.to.scale, ease: 'power1.inOut', duration: 1 }, 0)
       .fromTo('.hero .colour', { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.45 }, 0.3)
-      .to('.hero .cap-a', { opacity: 0, y: -8, duration: 0.12 }, 0.42)
-      .fromTo('.hero .cap-b', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.12 }, 0.56)
+      .fromTo(fx, { spark: 1 }, { spark: 0, ease: 'power2.in', duration: 0.42 }, 0)
       .to('.hero .hint', { opacity: 0, duration: 0.1 }, 0)
+
+    // WebGL hero on top of the same numbers; the pictures stay as the fallback
+    const colourPic = document.querySelector('.hero .colour') as HTMLElement
+    const colourImg = colourPic.querySelector('img') as HTMLImageElement
+    startFresco({
+      host: heroMedia.value!,
+      colourImg,
+      small: window.innerWidth < 900,
+      label: "Michelangelo's Creation of Adam: the hands of God and Adam, about to touch",
+      read: () => ({
+        x: gsap.getProperty(zoom, 'x') as number,
+        y: gsap.getProperty(zoom, 'y') as number,
+        s: gsap.getProperty(zoom, 'scale') as number,
+        colour: Number(gsap.getProperty(colourPic, 'opacity')),
+        spark: fx.spark,
+        reveal: fx.reveal,
+      }),
+    }).then((stop) => { if (ctx) stopGL = stop; else stop?.() })
+
+    // Ask Fides: type the first answer when the section comes into view
+    ScrollTrigger.create({ trigger: '.ask', start: 'top 70%', once: true, onEnter: () => ask(qi.value) })
 
     // The gap: pinned lines, fresco details drifting past
     const lineEls = gsap.utils.toArray<HTMLElement>('.gap .line')
@@ -245,6 +306,9 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  clearInterval(typeTimer)
+  stopGL?.()
+  stopGL = null
   gsap.ticker.remove(tick)
   lenis?.destroy()
   ctx?.revert()
@@ -277,7 +341,7 @@ function go(e: Event, id: string) {
 
     <header class="nav" :class="{ dark: navDark }">
       <RouterLink to="/" class="mark" aria-label="Fides home">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82V16" /><path d="M50 16h7a12 12 0 0 1 0 24h-7" /><path d="M26 48l48 22" /><path d="M26 70l48-22" /></g></svg>
+        <svg viewBox="140 112 232 290" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M254.5 384V127h4a67 58 0 0 1 67 58" /><path d="M155 212l199 86" /><path d="M155 298l199-86" /></g></svg>
         <span>Fides</span>
       </RouterLink>
       <nav aria-label="Main">
@@ -290,7 +354,6 @@ function go(e: Event, id: string) {
       <section class="hero">
         <div class="stage">
           <div class="copy">
-            <p class="label rv">Learn the Catholic faith</p>
             <h1>Know what you believe, <em>and why.</em></h1>
             <p class="lede rv">Short daily lessons built on Scripture and the Catechism. Ask a question and get an answer with its sources.</p>
             <div class="ctas rv">
@@ -300,7 +363,7 @@ function go(e: Event, id: string) {
           </div>
           <figure class="hero-fig">
             <div ref="heroMedia" class="hero-media">
-              <div class="zoom">
+              <div ref="domEl" class="dom"><div class="zoom">
                 <picture>
                   <source type="image/avif" :srcset="set('bay', 'avif', true)" sizes="(min-width: 900px) 170vw, 340vw" />
                   <img :src="fallback('bay', true)" :srcset="set('bay', 'webp', true)" sizes="(min-width: 900px) 170vw, 340vw" alt="Michelangelo's Creation of Adam: the hands of God and Adam, about to touch" fetchpriority="high" decoding="async" />
@@ -309,12 +372,8 @@ function go(e: Event, id: string) {
                   <source type="image/avif" :srcset="set('bay', 'avif')" sizes="(min-width: 900px) 170vw, 340vw" />
                   <img :src="fallback('bay')" :srcset="set('bay', 'webp')" sizes="(min-width: 900px) 170vw, 340vw" alt="" decoding="async" />
                 </picture>
-              </div>
+              </div></div>
             </div>
-            <figcaption>
-              <span class="cap cap-a">Two hands, almost touching.</span>
-              <span class="cap cap-b">Michelangelo painted the Sistine Chapel ceiling from 1508 to 1512.</span>
-            </figcaption>
           </figure>
           <p class="hint" aria-hidden="true">Scroll</p>
         </div>
@@ -362,6 +421,27 @@ function go(e: Event, id: string) {
               <p class="rv">{{ s.body }}</p>
             </li>
           </ol>
+        </div>
+      </section>
+
+      <section class="ask" aria-labelledby="ask-h">
+        <div class="ask-head">
+          <p class="label">Ask Fides</p>
+          <h2 id="ask-h" class="split">Try a question.</h2>
+          <p class="ask-sub">Each answer lists its sources, so you can check them.</p>
+          <div class="qs" role="group" aria-label="Sample questions">
+            <button v-for="(x, i) in qa" :key="i" type="button" class="q" :class="{ on: qi === i }" :aria-pressed="qi === i" @click="ask(i)">{{ x.q }}</button>
+          </div>
+        </div>
+        <div class="answer">
+          <div class="a-top"><svg viewBox="140 112 232 290" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M254.5 384V127h4a67 58 0 0 1 67 58" /><path d="M155 212l199 86" /><path d="M155 298l199-86" /></g></svg>Fides AI</div>
+          <p class="a-q">{{ qa[qi].q }}</p>
+          <p class="a-text" aria-hidden="true">{{ typed }}<span v-if="typing" class="caret"></span></p>
+          <p class="sr" aria-live="polite">{{ typing ? '' : qa[qi].a }}</p>
+          <ul class="srcs" :class="{ show: !typing && typed }" aria-label="Sources">
+            <li v-for="s in qa[qi].src" :key="s">{{ s }}</li>
+          </ul>
+          <p class="ask-note">Sample answers. In the app, you can ask Fides AI your own questions.</p>
         </div>
       </section>
 
@@ -467,7 +547,8 @@ em { font-style: italic; color: var(--lapis); }
   background: linear-gradient(rgba(227, 225, 217, 0.94) 55%, rgba(227, 225, 217, 0)); }
 .nav.dark::before { opacity: 0; }
 .mark { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; font-weight: 420; letter-spacing: -0.01em; }
-.mark svg { width: 24px; height: 24px; }
+.mark { gap: 9px; }
+.mark svg { width: 19px; height: 24px; flex: none; transform: translateY(-1px); }
 .nav nav { display: flex; align-items: center; gap: 22px; }
 .link { font-size: 14px; font-weight: 500; opacity: 0.75; transition: opacity 0.2s; }
 .link:hover { opacity: 1; }
@@ -503,14 +584,42 @@ em { font-style: italic; color: var(--lapis); }
 .lede { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: var(--ink-2); max-width: 440px; }
 .ctas { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .hero-fig { justify-self: end; width: 100%; max-width: 900px; }
-.hero-media { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.hero-media { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; }
+.dom { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.hero-media :deep(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-media.gl-on .dom { visibility: hidden; }
 .zoom { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 4256 / 2843; margin-top: calc(-100% / (4256 / 2843) / 2); will-change: transform; backface-visibility: hidden; }
 .zoom picture, .zoom img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .zoom .colour { opacity: 0; }
-.hero-fig figcaption { position: relative; height: 20px; margin-top: 16px; font-size: 13px; color: var(--ink-2); }
-.cap { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.cap-b { opacity: 0; }
 .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Ask Fides */
+.ask { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: start; padding: 18vh clamp(20px, 4.4vw, 72px) 20vh; }
+.ask-head h2 { margin: 18px 0 16px; font-family: var(--serif); font-weight: 330; font-size: clamp(40px, 4.6vw, 72px); line-height: 1.03; letter-spacing: -0.025em; }
+.ask-sub { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 380px; }
+.qs { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 34px; }
+.q {
+  font: inherit; font-size: 16px; text-align: left; color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid rgba(22, 34, 70, 0.22); border-radius: 999px; padding: 12px 20px;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.q:hover { border-color: var(--ink); }
+.q.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.q:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
+.answer { position: relative; background: var(--cream); border: 1px solid rgba(22, 34, 70, 0.1); border-radius: 28px; padding: clamp(26px, 3vw, 44px); min-height: 440px; box-shadow: 0 30px 60px -40px rgba(22, 34, 70, 0.35); }
+.a-top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--lapis); }
+.a-top svg { width: 16px; height: 20px; }
+.a-q { margin-top: 26px !important; font-size: 15px; color: var(--ink-2); }
+.a-text { margin-top: 14px !important; font-family: var(--serif); font-size: clamp(22px, 1.9vw, 28px); font-weight: 360; line-height: 1.36; letter-spacing: -0.01em; min-height: 6.8em; }
+.caret { display: inline-block; width: 2px; height: 0.95em; margin-left: 3px; vertical-align: -0.12em; background: var(--lapis); animation: blink 0.9s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.srcs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px !important; }
+.srcs li { font-size: 13px; color: var(--lapis); background: rgba(38, 71, 148, 0.08); border-radius: 999px; padding: 7px 13px; opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.srcs.show li { opacity: 1; transform: none; }
+.srcs.show li:nth-child(2) { transition-delay: 0.08s; }
+.srcs.show li:nth-child(3) { transition-delay: 0.16s; }
+.ask-note { margin-top: 28px !important; font-size: 12px; color: var(--ink-2); opacity: 0.8; }
 
 /* The gap */
 .gap { height: 360vh; position: relative; }
@@ -581,8 +690,6 @@ em { font-style: italic; color: var(--lapis); }
   .lede { font-size: 16px; }
   .ctas { margin-top: 20px; }
   .ctas .pill { height: 48px; padding: 0 20px; }
-  .hero-fig figcaption { margin-top: 10px; font-size: 12px; }
-  .cap { white-space: normal; }
   .hint, .link { display: none; }
   .gap { height: 320vh; }
   .cards .card:nth-child(odd) { left: 3% !important; width: 30vw !important; }
@@ -600,6 +707,11 @@ em { font-style: italic; color: var(--lapis); }
   .pillar:hover .pname { transform: none; font-style: normal; }
   .follow { display: none; }
   .foot { flex-direction: column; align-items: flex-start; }
+  .ask { grid-template-columns: 1fr; padding: 12vh 20px 14vh; gap: 28px; }
+  .qs { margin-top: 24px; }
+  .q { font-size: 15px; padding: 11px 17px; }
+  .answer { min-height: 0; border-radius: 22px; }
+  .a-text { font-size: 21px; min-height: 8.2em; }
 }
 
 /* Reduced motion: no smooth scroll, no pinning, end states shown */
@@ -607,12 +719,12 @@ em { font-style: italic; color: var(--lapis); }
 .rm .hero, .rm .gap { height: auto; }
 .rm .hero .stage, .rm .gap .stage { position: relative; height: auto; min-height: 100svh; }
 .rm .zoom .colour, .rm .card .colour { opacity: 1; }
-.rm .cap-a { opacity: 0; }
-.rm .cap-b { opacity: 1; }
 .rm .gap .stage { overflow: visible; padding: 10vh 0; }
 .rm .cards { position: static; height: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 clamp(20px, 4.4vw, 72px); margin-top: 6vh; }
 .rm .card { position: relative; left: auto !important; top: auto !important; width: auto !important; }
 .rm .card:nth-child(n+4) { display: none; }
 .rm .lines { position: static; display: flex; flex-direction: column; gap: 8vh; }
 .rm .step { opacity: 1; }
+.rm .caret { display: none; }
+.rm .srcs li { opacity: 1; transform: none; transition: none; }
 </style>

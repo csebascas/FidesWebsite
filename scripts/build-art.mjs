@@ -28,6 +28,8 @@ const SOURCES = {
 export const CROPS = {
   'bay':          { src: 'adam',    box: null,                       widths: [1200, 2000, 3000, 4256], duo: true },
   'hands':        { src: 'adam',    box: [1180, 1060, 1080, 520],    widths: [800, 1080] },
+  // Native-res detail of the hands for the WebGL hero (src/lib/frescoGL.ts, DETAIL box)
+  'hands-hi':     { src: 'adam',    box: [800, 650, 1800, 1300],     widths: [1800], q: 90 },
   'adam-face':    { src: 'adam',    box: [470, 1060, 600, 520],      widths: [400, 600], duo: true },
   'god-face':     { src: 'adam',    box: [2250, 780, 600, 460],      widths: [400, 600], duo: true },
   'angels':       { src: 'adam',    box: [2690, 740, 820, 700],      widths: [500, 820], duo: true },
@@ -115,7 +117,7 @@ async function main() {
       for (const w of manifest[name].widths) {
         const r = sharp(buf).resize({ width: w, kernel: 'lanczos3' }).sharpen({ sigma: w < box[2] ? 0.6 : 0.4 })
         await r.clone().avif({ quality: 62, effort: 4, chromaSubsampling: '4:4:4' }).toFile(join(tmp, `${name}${suffix}-${w}.avif`))
-        await r.clone().webp({ quality: 82 }).toFile(join(tmp, `${name}${suffix}-${w}.webp`))
+        await r.clone().webp({ quality: c.q ?? 82 }).toFile(join(tmp, `${name}${suffix}-${w}.webp`))
       }
     }
     renameSync(tmp, done)
