@@ -170,8 +170,27 @@ onMounted(async () => {
       click_id: clickId,
       ...utm(),
     })
+    autoOpenPlayStore()
   }
 })
+
+// Android: the code rides in the Play Store link's referrer, so no tap is
+// needed and the page can go straight to the store. Once per visit, so the
+// back button returns to this page instead of bouncing to the store again.
+// iPhone keeps its one tap: only a tap can copy the invite to the clipboard.
+function autoOpenPlayStore() {
+  if (platform.value !== 'android') return
+  const key = `fides_invite_auto_${code.value}`
+  try {
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+  } catch { /* storage blocked: still go once */ }
+  try { localStorage.setItem('fides_invite_code', code.value) } catch { /* no-op */ }
+  trackStoreClick('android')
+  // The https link opens the Play Store app and keeps the referrer;
+  // intent:// links need a tap in Chrome, so they stay on the button.
+  setTimeout(() => { window.location.href = play.value.web }, 700)
+}
 </script>
 
 <template>
