@@ -185,10 +185,10 @@ onMounted(async () => {
     const lineEls = gsap.utils.toArray<HTMLElement>('.gap .line')
     const cardEls = gsap.utils.toArray<HTMLElement>('.gap .card')
     const colourEls = cardEls.map((c) => c.querySelector('.colour') as HTMLElement)
-    gsap.set(lineEls, { opacity: 0, y: 24 })
+    gsap.set(lineEls.slice(1), { opacity: 0, y: 24 })
     const gapTl = gsap.timeline({ scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true } })
     lineEls.forEach((l, i) => {
-      gapTl.to(l, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, i === 0 ? 0.02 : i - 0.1)
+      if (i > 0) gapTl.to(l, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, i - 0.1)
       if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, duration: 0.18, ease: 'power2.in' }, i + 0.78)
     })
     gapTl.to({}, { duration: 0.4 })
@@ -463,6 +463,9 @@ em { font-style: italic; color: var(--lapis); }
   display: flex; align-items: center; justify-content: space-between; color: var(--ink); transition: color 0.4s;
 }
 .nav.dark { color: var(--cream); }
+.nav::before { content: ''; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none; transition: opacity 0.4s;
+  background: linear-gradient(rgba(227, 225, 217, 0.94) 55%, rgba(227, 225, 217, 0)); }
+.nav.dark::before { opacity: 0; }
 .mark { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; font-weight: 420; letter-spacing: -0.01em; }
 .mark svg { width: 24px; height: 24px; }
 .nav nav { display: flex; align-items: center; gap: 22px; }
