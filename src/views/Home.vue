@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -58,52 +58,6 @@ const steps = [
   { screen: 'history', title: '2,000 years, one story.', body: 'Councils, saints and turning points on one timeline, from the apostles to today.' },
   { screen: 'review', title: 'Learn it for good.', body: 'Short reviews bring back what you learned, so it stays with you.' },
 ]
-const qa = [
-  {
-    q: 'Do Catholics worship Mary?',
-    a: 'No. Worship belongs to God alone. Catholics honor Mary as the Mother of God and ask her to pray for them.',
-    ref: 'CCC 971',
-    quote: 'Henceforth all generations will call me blessed.',
-    qref: 'Lk 1:48',
-    src: ['Catechism 971', 'Luke 1:46 to 49', 'Council of Ephesus, 431'],
-  },
-  {
-    q: 'Why confess to a priest?',
-    a: 'Jesus gave the apostles the power to forgive sins in his name. Bishops and priests carry on that work.',
-    ref: 'CCC 1461',
-    quote: 'Whose sins you forgive are forgiven them.',
-    qref: 'Jn 20:23',
-    src: ['John 20:21 to 23', 'Catechism 1461', '2 Corinthians 5:18 to 20'],
-  },
-  {
-    q: 'Why pray to the saints?',
-    a: 'Catholics ask the saints to pray for them, the way you would ask a friend. People in heaven are alive in Christ.',
-    ref: 'CCC 956',
-    quote: 'The fervent prayer of a righteous person is very powerful.',
-    qref: 'Jas 5:16',
-    src: ['Catechism 956', 'James 5:16', 'Revelation 5:8'],
-  },
-]
-type Reply = { t: string; held: boolean; note: string; d: number }
-const round: { line: string; replies: Reply[] }[] = [
-  {
-    line: 'Jesus spoke in pictures. Bread of life, living water, the vine. It’s all metaphor.',
-    replies: [
-      { t: 'Then why did so many disciples walk away in John 6? Nobody leaves over a metaphor, and Jesus let them go.', held: true, note: 'Used his own text against him', d: 12 },
-      { t: 'At the Last Supper he said, “This is my body.”', held: true, note: 'Quoted the Last Supper words', d: 8 },
-      { t: 'The Church says it’s real, so it’s real.', held: false, note: 'Leaned on assertion', d: -9 },
-    ],
-  },
-  {
-    line: 'Fine. But he also said “I am the door.” Why is one literal and the other not?',
-    replies: [
-      { t: 'When they argued, he said it again, stronger: unless you eat the flesh of the Son of Man, you have no life in you.', held: true, note: 'Read the passage closely', d: 10 },
-      { t: 'Nobody took the door literally. Christians took the Eucharist literally from the start. Ignatius of Antioch wrote it around the year 110.', held: true, note: 'Brought in the early Church', d: 12 },
-      { t: 'It’s a mystery. You just have to believe it.', held: false, note: 'Ducked the question', d: -10 },
-    ],
-  },
-]
-const CRUX = 'If I took Communion at your Mass tomorrow, what would I actually be receiving?'
 const pillars = [
   { name: 'Foundations', img: 'sun-wide' },
   { name: 'Apologetics', img: 'sibyl' },
@@ -120,82 +74,7 @@ const active = ref(0)
 const hoverImg = ref('')
 const navDark = ref(false)
 const domEl = ref<HTMLElement>()
-const qi = ref(0)
-const typed = ref('')
-const typing = ref(false)
-let typeTimer: number | undefined
-// Disputatio teaser
-let reduceMotion = false
-const dStep = ref(0)            // 0, 1 = exchanges, 2 = crux
-const dPick = ref<Reply | null>(null)
-const dPhase = ref<'speaking' | 'listening' | 'thinking' | 'sits' | 'presses'>('listening')
-const dGround = ref(50)
-const dHeld = ref(0)
-const dShown = ref('')
-const dStamp = ref(false)
-const dStarted = ref(false)
-let dTimers: number[] = []
-let dType: number | undefined
-function dLater(fn: () => void, ms: number) { dTimers.push(window.setTimeout(fn, ms)) }
-function dSay(text: string, instant = false) {
-  clearInterval(dType)
-  dPhase.value = 'speaking'
-  if (instant || reduceMotion) { dShown.value = text; dPhase.value = 'listening'; return }
-  const w = text.split(' ')
-  let n = 0
-  dShown.value = ''
-  dType = window.setInterval(() => {
-    n++
-    dShown.value = w.slice(0, n).join(' ')
-    if (n >= w.length) { clearInterval(dType); dPhase.value = 'listening' }
-  }, 70)
-}
-function dStart() {
-  if (dStarted.value) return
-  dStarted.value = true
-  dSay(round[0].line)
-}
-function dChoose(r: Reply) {
-  if (dPick.value) return
-  dPick.value = r
-  dPhase.value = 'thinking'
-  const fast = reduceMotion ? 0 : 1
-  dLater(() => {
-    dStamp.value = true
-    dGround.value = Math.max(10, Math.min(90, dGround.value + r.d))
-    if (r.held) dHeld.value++
-    dPhase.value = r.held ? 'sits' : 'presses'
-  }, 900 * fast)
-  dLater(() => {
-    dPick.value = null
-    dStamp.value = false
-    dStep.value++
-    if (dStep.value < round.length) dSay(round[dStep.value].line)
-    else dSay(CRUX)
-  }, 2900 * fast + 60)
-}
-function dReset() {
-  dTimers.forEach(clearTimeout); dTimers = []
-  clearInterval(dType)
-  dStep.value = 0; dPick.value = null; dStamp.value = false; dGround.value = 50; dHeld.value = 0
-  dSay(round[0].line, reduceMotion)
-}
-const dStatus = computed(() => ({ speaking: 'Speaking', listening: 'Listening', thinking: 'Thinking it over', sits: 'Sits back', presses: 'Leans in' })[dPhase.value])
 let stopGL: (() => void) | null = null
-function ask(i: number, instant = false) {
-  qi.value = i
-  clearInterval(typeTimer)
-  const words = qa[i].a.split(' ')
-  if (instant) { typed.value = qa[i].a; typing.value = false; return }
-  let n = 0
-  typed.value = ''
-  typing.value = true
-  typeTimer = window.setInterval(() => {
-    n++
-    typed.value = words.slice(0, n).join(' ')
-    if (n >= words.length) { clearInterval(typeTimer); typing.value = false }
-  }, 42)
-}
 let lenis: Lenis | null = null
 let ctx: gsap.Context | null = null
 let masks: string[] = []
@@ -225,7 +104,6 @@ onMounted(async () => {
   document.body.style.background = '#E3E1D9'
   const el = root.value!
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  reduceMotion = reduce
   if (reduce) el.classList.add('rm')
 
   await refreshMasks()
@@ -233,7 +111,7 @@ onMounted(async () => {
   ro = new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(refreshMasks, 200) })
   if (heroMedia.value) ro.observe(heroMedia.value)
 
-  if (reduce) { ask(0, true); dStart(); return }
+  if (reduce) return
 
   lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.9 })
   lenis.on('scroll', ScrollTrigger.update)
@@ -327,8 +205,6 @@ onMounted(async () => {
     }).then((stop) => { if (ctx) stopGL = stop; else stop?.() })
 
     // Ask Fides: type the first answer when the section comes into view
-    ScrollTrigger.create({ trigger: '.ask', start: 'top 70%', once: true, onEnter: () => ask(qi.value) })
-    ScrollTrigger.create({ trigger: '.disp', start: 'top 65%', once: true, onEnter: dStart })
 
     // The gap: pinned lines, fresco details drifting past
     const lineEls = gsap.utils.toArray<HTMLElement>('.gap .line')
@@ -394,9 +270,6 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  clearInterval(typeTimer)
-  clearInterval(dType)
-  dTimers.forEach(clearTimeout)
   stopGL?.()
   stopGL = null
   gsap.ticker.remove(tick)
@@ -431,7 +304,7 @@ function go(e: Event, id: string) {
 
     <header class="nav" :class="{ dark: navDark }">
       <RouterLink to="/" class="mark" aria-label="Fides home">
-        <svg viewBox="140 112 232 290" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M254.5 384V127h4a67 58 0 0 1 67 58" /><path d="M155 212l199 86" /><path d="M155 298l199-86" /></g></svg>
+        <i class="glyph" aria-hidden="true"></i>
         <span>Fides</span>
       </RouterLink>
       <nav aria-label="Main">
@@ -511,73 +384,6 @@ function go(e: Event, id: string) {
               <p class="rv">{{ s.body }}</p>
             </li>
           </ol>
-        </div>
-      </section>
-
-      <section class="ask" aria-labelledby="ask-h">
-        <div class="ask-head">
-          <p class="label">Fides AI</p>
-          <h2 id="ask-h" class="split">Try a question.</h2>
-          <div class="qs" role="group" aria-label="Sample questions">
-            <button v-for="(x, i) in qa" :key="i" type="button" class="q" :class="{ on: qi === i }" :aria-pressed="qi === i" @click="ask(i)">{{ x.q }}</button>
-          </div>
-        </div>
-        <div class="ph" role="group" aria-label="Fides AI answer">
-          <div class="ph-status" aria-hidden="true"><span>9:41</span><i class="ph-island"></i><svg viewBox="0 0 54 12"><g fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="29" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="31" y="3" width="14" height="6" rx="1.5"/><rect x="51.5" y="4" width="1.6" height="4" rx=".8"/></g></svg></div>
-          <div class="ph-screen">
-            <div class="ai-top" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 3.5c-6.5.8-11.6 5.6-13 12.3L5 20.5l3.6-3.1c6.2-.9 10.4-5.9 10.9-13.9z M8.6 17.4 13 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Fides AI<i class="ai-x"></i></div>
-            <p class="ai-q">{{ qa[qi].q }}</p>
-            <p class="ai-a" aria-hidden="true">{{ typed }}<span v-if="typing" class="caret"></span><small v-if="!typing && typed">&nbsp; {{ qa[qi].ref }}</small></p>
-            <p class="sr" aria-live="polite">{{ typing ? '' : `${qa[qi].a} “${qa[qi].quote}” ${qa[qi].qref}` }}</p>
-            <div class="ai-more" :class="{ show: !typing && typed }">
-              <blockquote class="ai-quote">{{ qa[qi].quote }} <small>{{ qa[qi].qref }}</small></blockquote>
-              <p class="ai-label">Sources</p>
-              <ol class="ai-srcs">
-                <li v-for="(x, i) in qa[qi].src" :key="x"><span class="n">{{ i + 1 }}</span>{{ x }}<i class="chev"></i></li>
-              </ol>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="disp" aria-labelledby="disp-h">
-        <div class="disp-head">
-          <p class="label">Disputatio</p>
-          <h2 id="disp-h" class="split">Can you answer a skeptic?</h2>
-          <p class="disp-sub">Caleb thinks the Eucharist is just a symbol. Pick your reply and see if it holds.</p>
-        </div>
-        <div class="ph ph--d" :class="{ crux: dStep >= 2 }" role="group" aria-label="Disputatio round with Caleb">
-          <div class="ph-status" aria-hidden="true"><span>9:41</span><i class="ph-island"></i><svg viewBox="0 0 54 12"><g fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="29" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="31" y="3" width="14" height="6" rx="1.5"/><rect x="51.5" y="4" width="1.6" height="4" rx=".8"/></g></svg></div>
-          <div class="ph-screen">
-            <div class="d-top">
-              <span class="d-who"><span class="d-face" :class="dPhase" aria-hidden="true"><i></i></span><span><b>Caleb</b><small>{{ dStatus }}</small></span></span>
-              <span class="d-phase">{{ ['Opening', 'Clash', 'The crux'][Math.min(dStep, 2)] }}</span>
-            </div>
-            <div class="d-rail" aria-hidden="true"><i v-for="n in 3" :key="n" :class="{ on: dStep >= n - 1 }"></i></div>
-            <div class="d-ground" :aria-label="`Ground: you ${dGround}%, Caleb ${100 - dGround}%`" role="img">
-              <span class="d-you">You {{ dGround }}%</span><span class="d-them">Caleb {{ 100 - dGround }}%</span>
-              <div class="d-tug"><i class="d-fill" :style="{ width: dGround + '%' }"></i><i class="d-knot" :style="{ left: dGround + '%' }"></i></div>
-            </div>
-            <template v-if="dStep < 2">
-              <p class="d-line" aria-live="polite">{{ dShown }}</p>
-              <div v-if="dPick" class="d-mine">
-                <p>{{ dPick.t }}</p>
-                <span v-if="dStamp" class="d-stamp" :class="{ lost: !dPick.held }">{{ dPick.held ? 'Held' : 'Conceded' }}</span>
-                <small v-if="dStamp" class="d-note">{{ dPick.note }}</small>
-              </div>
-              <div v-else class="d-replies" role="group" aria-label="Your reply">
-                <p class="d-label">Your reply</p>
-                <button v-for="(r, i) in round[dStep].replies" :key="dStep + '-' + i" type="button" class="d-reply" :style="{ transitionDelay: (i * 70) + 'ms' }" :class="{ in: dPhase === 'listening' }" :disabled="dPhase !== 'listening'" @click="dChoose(r)">{{ r.t }}</button>
-              </div>
-            </template>
-            <div v-else class="d-crux">
-              <p class="d-lean">The crux · Caleb leans in</p>
-              <p class="d-line d-line--crux" aria-live="polite">“{{ dShown }}”</p>
-              <p class="d-score">You held {{ dHeld }} of 2 so far. One answer left, out loud.</p>
-              <RouterLink to="/download" class="d-mic"><i aria-hidden="true"></i>Answer Caleb in the app</RouterLink>
-              <button type="button" class="d-again" @click="dReset">Start over</button>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -684,7 +490,7 @@ em { font-style: italic; color: var(--lapis); }
 .nav.dark::before { opacity: 0; }
 .mark { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; font-weight: 420; letter-spacing: -0.01em; }
 .mark { gap: 9px; }
-.mark svg { width: 19px; height: 24px; flex: none; transform: translateY(-1px); }
+.mark .glyph { display: block; width: 19px; height: 24px; flex: none; transform: translateY(-1px); background: currentColor; -webkit-mask: url('/brand/fides-mark.png') center / contain no-repeat; mask: url('/brand/fides-mark.png') center / contain no-repeat; }
 .nav nav { display: flex; align-items: center; gap: 22px; }
 .link { font-size: 14px; font-weight: 500; opacity: 0.75; transition: opacity 0.2s; }
 .link:hover { opacity: 1; }
@@ -728,102 +534,6 @@ em { font-style: italic; color: var(--lapis); }
 .zoom picture, .zoom img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .zoom .colour { opacity: 0; }
 .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
-
-/* Ask Fides */
-.ask { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: start; padding: 18vh clamp(20px, 4.4vw, 72px) 20vh; }
-.ask-head h2 { margin: 18px 0 16px; font-family: var(--serif); font-weight: 330; font-size: clamp(40px, 4.6vw, 72px); line-height: 1.03; letter-spacing: -0.025em; }
-.ask-sub { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 380px; }
-.qs { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 34px; }
-.q {
-  font: inherit; font-size: 16px; text-align: left; color: var(--ink); background: transparent; cursor: pointer;
-  border: 1px solid rgba(22, 34, 70, 0.22); border-radius: 999px; padding: 12px 20px;
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
-}
-.q:hover { border-color: var(--ink); }
-.q.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.q:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
-.ph {
-  --app: #121110; --raised: #1D1C1A; --edge: #2B2A27; --cr: #EFEAE1; --mut: #8E8A83; --lil: #A99BE0; --gold: #C8942A;
-  position: relative; justify-self: center; width: min(100%, 372px); height: 650px;
-  background: var(--app); color: var(--cr); border-radius: 54px; padding: 14px 22px 26px;
-  box-shadow: 0 0 0 9px #0A0A0A, 0 0 0 10.5px #3A3936, 0 50px 90px -40px rgba(22, 34, 70, 0.55);
-  overflow: hidden; font-family: var(--sans);
-}
-.ph-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 10px 0 16px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.ph-status svg { width: 46px; height: 11px; }
-.ph-island { position: absolute; left: 50%; top: 4px; width: 104px; height: 30px; margin-left: -52px; background: #000; border-radius: 20px; }
-.ph-screen { position: relative; height: calc(100% - 34px); padding-top: 14px; }
-.ai-top { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
-.ai-top svg { width: 16px; height: 16px; color: var(--gold); }
-.ai-x { margin-left: auto; width: 14px; height: 14px; background: linear-gradient(45deg, transparent 46%, var(--mut) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--mut) 46% 54%, transparent 54%); }
-.ai-q { margin-top: 26px !important; font-family: var(--serif); font-size: 19px; line-height: 1.3; color: var(--mut); }
-.ai-a { margin-top: 20px !important; font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.36; letter-spacing: -0.005em; min-height: 5.5em; }
-.ai-a small, .ai-quote small { font-family: var(--sans); font-size: 11px; font-weight: 400; color: var(--mut); letter-spacing: 0.02em; }
-.caret { display: inline-block; width: 2px; height: 0.95em; margin-left: 3px; vertical-align: -0.12em; background: var(--lil); animation: blink 0.9s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ai-more > * { opacity: 0; transform: translateY(10px); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-.ai-more.show > * { opacity: 1; transform: none; }
-.ai-more.show > :nth-child(2) { transition-delay: 0.12s; }
-.ai-more.show > :nth-child(3) { transition-delay: 0.2s; }
-.ai-quote { margin: 18px 0 0; padding: 2px 0 2px 16px; border-left: 2px solid var(--lil); font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.45; }
-.ai-label { margin-top: 30px !important; font-size: 12px; color: var(--mut); }
-.ai-srcs { list-style: none; margin-top: 10px !important; display: grid; gap: 8px; }
-.ai-srcs li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--raised); border: 1px solid var(--edge); border-radius: 14px; font-size: 14px; }
-.ai-srcs .n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--mut); border-radius: 50%; font-size: 11px; color: var(--mut); }
-.chev { margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--mut); border-top: 1.5px solid var(--mut); transform: rotate(45deg); }
-
-/* Disputatio */
-.disp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(32px, 6vw, 110px); align-items: center; padding: 4vh clamp(20px, 4.4vw, 72px) 20vh; }
-.disp .ph { order: -1; }
-.disp-head h2 { margin: 18px 0 16px; font-family: var(--serif); font-weight: 330; font-size: clamp(40px, 4.6vw, 72px); line-height: 1.03; letter-spacing: -0.025em; }
-.disp-sub { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 400px; }
-.d-top { display: flex; align-items: center; justify-content: space-between; }
-.d-who { display: flex; align-items: center; gap: 10px; }
-.d-who b { display: block; font-size: 15px; font-weight: 500; }
-.d-who small { display: block; font-size: 12px; color: var(--mut); transition: color .3s; }
-.d-face { position: relative; width: 34px; height: 34px; border-radius: 50%; background: #5C6E8F; transition: transform .32s cubic-bezier(.3,.7,.2,1); }
-.d-face i { position: absolute; left: 9px; right: 9px; top: 14px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--cr) 0 3px, transparent 3px calc(100% - 3px), var(--cr) calc(100% - 3px)); }
-.d-face.speaking { animation: talk .5s ease-in-out infinite alternate; }
-.d-face.thinking { transform: rotate(-8deg) translateX(-1px); }
-.d-face.sits { transform: translateY(2px) scale(.96); }
-.d-face.presses { transform: translateY(-1px) scale(1.06); }
-@keyframes talk { to { transform: scale(1.04); } }
-.d-phase { font-size: 12px; color: var(--mut); }
-.d-rail { display: flex; gap: 6px; margin-top: 14px; }
-.d-rail i { flex: 1; height: 2px; border-radius: 1px; background: var(--edge); transition: background-color .32s; }
-.d-rail i.on { background: var(--lil); }
-.d-ground { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; font-size: 12px; color: var(--mut); }
-.d-them { text-align: right; }
-.d-tug { grid-column: 1 / -1; position: relative; height: 6px; margin-top: 8px; border-radius: 3px; background: #3A3936; }
-.d-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--lil); transition: width .64s cubic-bezier(.3,.7,.2,1); }
-.d-knot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--cr); box-shadow: 0 0 0 3px var(--app); transition: left .64s cubic-bezier(.3,.7,.2,1); }
-.d-line { margin-top: 34px !important; font-family: var(--serif); font-size: 23px; line-height: 1.32; letter-spacing: -0.005em; min-height: 4em; }
-.d-label { font-size: 12px; color: var(--mut); margin-bottom: 10px !important; }
-.d-replies { position: absolute; left: 0; right: 0; bottom: 0; }
-.d-reply { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: var(--raised); border: 1px solid var(--edge); color: var(--cr); font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .6s cubic-bezier(.16,1,.3,1), border-color .2s, background-color .2s; }
-.d-reply.in { opacity: 1; transform: none; }
-.d-reply:hover:not(:disabled) { border-color: var(--lil); }
-.d-reply:focus-visible { outline: 2px solid var(--lil); outline-offset: 2px; }
-.d-reply:disabled { cursor: default; }
-.d-mine { position: absolute; right: 0; bottom: 18px; left: 34px; animation: rise .5s cubic-bezier(.16,1,.3,1); }
-.d-mine p { padding: 13px 15px; border-radius: 18px 18px 6px 18px; background: #2A2740; font-size: 15px; line-height: 1.42; }
-.d-stamp { position: absolute; right: 12px; top: -22px; padding: 5px 12px; border: 2px solid var(--lil); border-radius: 8px; color: var(--lil); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-8deg); background: var(--app); animation: stamp .42s cubic-bezier(.2,1.4,.4,1); }
-.d-stamp.lost { border-color: #B87B6E; color: #D29A8C; }
-.d-note { display: block; margin-top: 10px; text-align: right; font-size: 12px; color: var(--mut); }
-@keyframes stamp { from { transform: rotate(-8deg) scale(1.6); opacity: 0; } }
-@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
-.ph--d.crux .ph-screen::before { content: ''; position: absolute; inset: -60px -30px -30px; background: radial-gradient(60% 40% at 50% 46%, transparent, rgba(0,0,0,.55)); pointer-events: none; animation: fade 1s; }
-@keyframes fade { from { opacity: 0; } }
-.d-crux { position: relative; }
-.d-lean { margin-top: 34px !important; font-size: 12px; color: var(--lil); }
-.d-line--crux { margin-top: 12px !important; font-size: 25px; }
-.d-score { margin-top: 26px !important; font-size: 13px; color: var(--mut); line-height: 1.5; }
-.d-mic { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; padding: 15px 18px; border-radius: 999px; background: var(--cr); color: #161412 !important; font-size: 15px; font-weight: 600; transition: transform .2s; }
-.d-mic:hover { transform: scale(1.02); }
-.d-mic i { width: 10px; height: 15px; border: 2px solid currentColor; border-radius: 6px; position: relative; }
-.d-mic:focus-visible, .d-again:focus-visible { outline: 2px solid var(--lil); outline-offset: 3px; }
-.d-again { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--mut); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* The gap */
 .gap { height: 360vh; position: relative; }
@@ -911,14 +621,6 @@ em { font-style: italic; color: var(--lapis); }
   .pillar:hover .pname { transform: none; font-style: normal; }
   .follow { display: none; }
   .foot { flex-direction: column; align-items: flex-start; }
-  .ask { grid-template-columns: 1fr; padding: 12vh 20px 14vh; gap: 28px; }
-  .qs { margin-top: 24px; }
-  .q { font-size: 15px; padding: 11px 17px; }
-  .ph { height: 640px; border-radius: 48px; padding: 12px 18px 22px; }
-  .ai-a { font-size: 19px; }
-  .disp { grid-template-columns: 1fr; padding: 2vh 20px 14vh; gap: 28px; }
-  .disp .ph { order: 0; }
-  .d-line { font-size: 21px; }
 }
 
 /* Reduced motion: no smooth scroll, no pinning, end states shown */
@@ -932,7 +634,4 @@ em { font-style: italic; color: var(--lapis); }
 .rm .card:nth-child(n+4) { display: none; }
 .rm .lines { position: static; display: flex; flex-direction: column; gap: 8vh; }
 .rm .step { opacity: 1; }
-.rm .caret { display: none; }
-.rm .ai-more > *, .rm .d-reply { opacity: 1; transform: none; transition: none; }
-.rm .d-stamp, .rm .d-mine, .rm .d-face { animation: none; }
 </style>

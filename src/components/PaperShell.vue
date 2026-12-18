@@ -24,7 +24,7 @@ onBeforeUnmount(() => {
   <div class="paper">
     <header class="p-nav">
       <RouterLink to="/" class="p-mark" aria-label="Fides home">
-        <svg viewBox="140 112 232 290" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><path d="M254.5 384V127h4a67 58 0 0 1 67 58" /><path d="M155 212l199 86" /><path d="M155 298l199-86" /></g></svg>
+        <i class="glyph" aria-hidden="true"></i>
         <span>Fides</span>
       </RouterLink>
       <RouterLink v-if="cta" to="/download" class="p-pill">Get the app</RouterLink>
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .p-mark { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; text-decoration: none; }
-.p-mark svg { width: 19px; height: 24px; transform: translateY(-1px); }
+.p-mark .glyph { display: block; width: 19px; height: 24px; flex: none; transform: translateY(-1px); background: currentColor; -webkit-mask: url('/brand/fides-mark.png') center / contain no-repeat; mask: url('/brand/fides-mark.png') center / contain no-repeat; }
 .p-pill {
   font-size: 14px; font-weight: 500; text-decoration: none;
   padding: 9px 16px; border-radius: 999px; background: var(--ink); color: var(--cream) !important;
