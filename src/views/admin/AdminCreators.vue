@@ -1,404 +1,252 @@
 <template>
-  <div class="creators">
-    <h1 class="page-title">Partners</h1>
-    <p class="subtitle">Give a partner a unique code, hand them their link, and track how many of their signups start a trial and convert to paid Pro.</p>
-
-    <!-- Totals -->
-    <div class="statstrip">
-      <div class="stat"><span class="n">{{ loading ? '—' : totals.creators }}</span><span class="l">Creators</span></div>
-      <div class="stat"><span class="n">{{ loading ? '—' : totals.signups }}</span><span class="l">Signups</span></div>
-      <div class="stat"><span class="n">{{ loading ? '—' : totals.joined }}</span><span class="l">Started sub</span></div>
-      <div class="stat"><span class="n gold">{{ loading ? '—' : totals.paid }}</span><span class="l">Paid</span></div>
-    </div>
-
-    <!-- New code -->
-    <div class="section">
-      <h2 class="section-title">New creator code</h2>
-      <div class="form-card">
-        <div class="form-grid">
-          <div class="input-row">
-            <label>Code</label>
-            <input v-model="newCode" placeholder="CREATORCODE" maxlength="32" @input="newCode = newCode.toUpperCase().replace(/[^0-9A-Z]/g, '')" />
-          </div>
-          <div class="input-row">
-            <label>Creator name</label>
-            <input v-model="newName" placeholder="Creator's name" />
-          </div>
-          <div class="input-row">
-            <label>Handle <span class="opt">(optional)</span></label>
-            <input v-model="newHandle" placeholder="@handle" />
-          </div>
-          <div class="input-row">
-            <label>Avatar URL <span class="opt">(optional)</span></label>
-            <input v-model="newAvatar" placeholder="https://…" />
-          </div>
-          <div class="input-row">
-            <label>Pro days <span class="opt">(blank = default)</span></label>
-            <input v-model="newDays" placeholder="default" inputmode="numeric" />
-          </div>
-        </div>
-        <div class="form-foot">
-          <span class="form-error" v-if="formError">{{ formError }}</span>
-          <button class="create-btn" :disabled="creating" @click="createCode">{{ creating ? 'Creating…' : 'Create code' }}</button>
-        </div>
-        <p class="hint">Leave Pro days blank for 14. People who join with this code get that many days of Pro, starting right away, and see the Pro unlocked screen with the creator's name. You can change it later; it applies to new sign-ups only.</p>
+  <div class="partners">
+    <header class="ph">
+      <div>
+        <h1 class="ph-title">Partners</h1>
+        <p class="ph-sub">Codes, deals and links for the people who bring you users.</p>
       </div>
-    </div>
+      <button class="btn-primary" @click="createOpen = true; expanded = null">New partner</button>
+    </header>
 
-    <!-- Funnel -->
-    <div class="section">
-      <div class="funnel-head">
-        <h2 class="section-title">Referral funnel</h2>
-        <button v-if="pausedCount" class="paused-toggle" @click="showPaused = !showPaused">
-          {{ showPaused ? 'Hide paused' : `Show paused (${pausedCount})` }}
+    <section class="summary">
+      <div class="sum"><span class="sum-n">{{ loading ? '—' : activeCount }}</span><span class="sum-l">Active partners</span></div>
+      <div class="sum"><span class="sum-n">{{ loading ? '—' : totals.signups }}</span><span class="sum-l">Signups</span></div>
+      <div class="sum"><span class="sum-n">{{ loading ? '—' : totals.joined }}</span><span class="sum-l">Started a plan</span></div>
+      <div class="sum"><span class="sum-n accent">{{ loading ? '—' : totals.paid }}</span><span class="sum-l">Paid</span></div>
+    </section>
+
+    <section class="list">
+      <div class="list-head">
+        <div class="seg" role="tablist">
+          <button :class="{ on: !showPaused }" @click="showPaused = false">Active</button>
+          <button :class="{ on: showPaused }" @click="showPaused = true">All<span v-if="pausedCount" class="seg-n">{{ rows.length }}</span></button>
+        </div>
+        <span class="list-hint">Click a partner to edit their deal, links and details.</span>
+      </div>
+
+      <div class="tbl">
+        <div class="tr th">
+          <span>Partner</span><span>Code</span><span class="r">Signups</span><span class="r">Started</span><span class="r">Paid</span><span class="r">Conv.</span><span>Status</span>
+        </div>
+        <button
+          v-for="row in visibleRows"
+          :key="row.code"
+          class="tr"
+          :class="{ sel: expanded === row.code, off: !row.active }"
+          @click="openPartner(row)"
+        >
+          <span class="who">
+            <span class="av" :style="row.avatar_url ? { backgroundImage: `url(${row.avatar_url})` } : {}">{{ row.avatar_url ? '' : (row.creator_name || row.code)[0] }}</span>
+            <span class="who-t"><span class="who-n">{{ row.creator_name }}</span><span v-if="row.creator_handle" class="who-h">{{ row.creator_handle }}</span></span>
+          </span>
+          <span><code class="code">{{ row.code }}</code></span>
+          <span class="r tnum">{{ num(row.signups) }}</span>
+          <span class="r tnum">{{ num(row.joined_pro) }}</span>
+          <span class="r tnum strong">{{ num(row.paid_conversions) }}</span>
+          <span class="r tnum">{{ row.pct_paid != null ? row.pct_paid + '%' : '—' }}</span>
+          <span><span class="pill" :class="row.active ? 'pill-on' : 'pill-off'">{{ row.active ? 'Active' : 'Paused' }}</span></span>
         </button>
+        <div v-if="!loading && visibleRows.length === 0" class="empty">No partners here yet.</div>
+        <div v-if="loading" class="empty">Loading…</div>
       </div>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Creator</th>
-            <th>Code / link</th>
-            <th class="num">Signups</th>
-            <th class="where">Where they are now</th>
-            <th class="num" title="Started a store subscription (trial or paid)">Started</th>
-            <th class="num" title="Actually charged money — a paid renewal or a direct paid purchase">Paid</th>
-            <th class="num" title="Paid ÷ signups">Conv.</th>
-            <th>Linked user</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="row in visibleRows" :key="row.code">
-            <tr :class="{ paused: !row.active, 'row-open': expanded === row.code }">
-              <td>
-                <button class="creator-toggle" @click="toggleExpand(row.code)" :title="expanded === row.code ? 'Hide who was referred' : 'Show who was referred'">
-                  <span class="chev" :class="{ open: expanded === row.code }">▸</span>
-                  <span class="creator-cell">
-                    <span class="creator-name">{{ row.creator_name }}</span>
-                    <span v-if="row.creator_handle" class="creator-handle">{{ row.creator_handle }}</span>
-                  </span>
+    </section>
+
+    <!-- Drawer: one partner -->
+    <transition name="drawer">
+      <aside v-if="selected" class="drawer" :key="selected.code">
+        <div class="dr-head">
+          <span class="av lg" :style="selected.avatar_url ? { backgroundImage: `url(${selected.avatar_url})` } : {}">{{ selected.avatar_url ? '' : (selected.creator_name || selected.code)[0] }}</span>
+          <div class="dr-id">
+            <h2 class="dr-name">{{ selected.creator_name }}</h2>
+            <span class="dr-meta"><code class="code">{{ selected.code }}</code><span v-if="selected.creator_handle"> · {{ selected.creator_handle }}</span></span>
+          </div>
+          <button class="x" aria-label="Close" @click="expanded = null">✕</button>
+        </div>
+
+        <div class="dr-body">
+          <!-- Numbers -->
+          <div class="block">
+            <div class="mini">
+              <div><span class="mini-n">{{ num(selected.signups) }}</span><span class="mini-l">Signups</span></div>
+              <div><span class="mini-n">{{ num(selected.trials) }}</span><span class="mini-l">In trial</span></div>
+              <div><span class="mini-n accent">{{ num(selected.paid_conversions) }}</span><span class="mini-l">Paid</span></div>
+              <div><span class="mini-n">{{ num(selected.lapsed) }}</span><span class="mini-l">Free ended</span></div>
+            </div>
+            <div class="stack" :title="stackTitle(selected)">
+              <span class="sg" :style="{ width: pctOf(selected.on_grant, selected.signups) + '%' }"></span>
+              <span class="st" :style="{ width: pctOf(selected.trials, selected.signups) + '%' }"></span>
+              <span class="sp" :style="{ width: pctOf(selected.paid_conversions, selected.signups) + '%' }"></span>
+              <span class="sw" :style="{ width: pctOf(selected.lapsed, selected.signups) + '%' }"></span>
+            </div>
+            <div class="legend"><span><i class="sg"></i>Free Pro now</span><span><i class="st"></i>Trial</span><span><i class="sp"></i>Paid</span><span><i class="sw"></i>Free ended</span></div>
+          </div>
+
+          <!-- Links -->
+          <div class="block">
+            <h3 class="bt">Links</h3>
+            <div class="linkrow">
+              <div class="lr-t"><span class="lr-l">Invite link</span><span class="lr-v">joinfides.com/i/{{ selected.code }}</span></div>
+              <button class="btn-ghost" @click="copyLink(selected.code)">{{ copied === selected.code ? 'Copied' : 'Copy' }}</button>
+            </div>
+            <div class="linkrow">
+              <div class="lr-t">
+                <span class="lr-l">Private partner page</span>
+                <span v-if="pageLinks[selected.code]" class="lr-v">{{ pageLinks[selected.code] }}</span>
+                <span v-else-if="linkSince[selected.code]" class="lr-v muted">Made {{ formatDate(linkSince[selected.code] || '') }}. It can't be shown again.</span>
+                <span v-else class="lr-v muted">No link yet</span>
+              </div>
+              <button v-if="pageLinks[selected.code]" class="btn-ghost" @click="copyText(pageLinks[selected.code])">Copy</button>
+              <button class="btn-ghost" :disabled="pageLinkBusy" @click="makePageLink(selected.code)">{{ linkSince[selected.code] || pageLinks[selected.code] ? 'New link' : 'Make link' }}</button>
+            </div>
+            <p v-if="pageLinks[selected.code]" class="note">Send this one now. It's shown once, and any older link stopped working.</p>
+          </div>
+
+          <!-- Deal -->
+          <div class="block">
+            <h3 class="bt">Deal</h3>
+            <div v-for="d in dealsByCode[selected.code] || []" :key="d.id" class="deal" :class="{ ended: d.ends_on }">
+              <div class="deal-t">
+                <span>{{ dealSummary(d) }}</span>
+                <span v-if="d.notes" class="deal-n">{{ d.notes }}</span>
+              </div>
+              <button class="btn-link" @click="startDealEdit(d)">Edit</button>
+              <button v-if="!d.ends_on" class="btn-link" @click="endDeal(selected.code, d)">End</button>
+            </div>
+            <p v-if="!(dealsByCode[selected.code] || []).length" class="note">No deal yet.</p>
+            <div class="form">
+              <label class="f wide">Type
+                <select v-model="dealForm.deal_type">
+                  <option value="upfront_plus_share">Upfront + share of payments</option>
+                  <option value="share_only">Share of payments only</option>
+                  <option value="upfront_only">Upfront only</option>
+                  <option value="per_install">Per install</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <label class="f">Upfront $<input v-model="dealForm.upfront" inputmode="decimal" placeholder="20" /></label>
+              <label class="f">Share %<input v-model="dealForm.pct" inputmode="decimal" placeholder="20" /></label>
+              <label class="f">Months<input v-model="dealForm.months" inputmode="numeric" placeholder="1" /></label>
+              <label v-if="dealForm.deal_type === 'per_install'" class="f">Per install $<input v-model="dealForm.perInstall" inputmode="decimal" placeholder="1" /></label>
+              <label class="f wide">Notes<input v-model="dealForm.notes" placeholder="$20 per post + 20% of first payment" /></label>
+            </div>
+            <div class="actions">
+              <span class="err" v-if="dealError">{{ dealError }}</span>
+              <button v-if="editingDealId" class="btn-ghost" @click="cancelDealEdit">Cancel</button>
+              <button class="btn-primary sm" :disabled="dealSaving" @click="saveDeal(selected.code)">{{ dealSaving ? 'Saving…' : (editingDealId ? 'Save deal' : 'Add deal') }}</button>
+            </div>
+          </div>
+
+          <!-- Details -->
+          <div class="block">
+            <h3 class="bt">Details</h3>
+            <div class="form">
+              <label class="f wide">Name<input v-model="editForm.creator_name" /></label>
+              <label class="f">Handle<input v-model="editForm.creator_handle" placeholder="@handle" /></label>
+              <label class="f">Pro days for friends<input v-model="editForm.pro_days" placeholder="14" inputmode="numeric" /></label>
+              <label class="f wide">Picture link<input v-model="editForm.avatar_url" placeholder="https://…" /></label>
+            </div>
+            <div class="actions">
+              <span class="err" v-if="editError">{{ editError }}</span>
+              <span class="ok" v-if="editSaved">Saved</span>
+              <button class="btn-primary sm" :disabled="editSaving" @click="saveEdit(selected)">{{ editSaving ? 'Saving…' : 'Save details' }}</button>
+            </div>
+            <div class="linkrow">
+              <div class="lr-t">
+                <span class="lr-l">Their Fides account</span>
+                <span class="lr-v" :class="{ muted: !selected.linked_user_id }">{{ selected.linked_user_id ? (selected.linked_display_name || (selected.linked_username ? '@' + selected.linked_username : shortId(selected.linked_user_id))) : 'Not linked' }}</span>
+              </div>
+              <button v-if="linkingCode !== selected.code" class="btn-ghost" @click="startLink(selected)">{{ selected.linked_user_id ? 'Change' : 'Link' }}</button>
+              <button v-if="selected.linked_user_id && linkingCode !== selected.code" class="btn-link" @click="unlink(selected)">Unlink</button>
+            </div>
+            <div v-if="linkingCode === selected.code" class="picker">
+              <div class="picker-in">
+                <input v-model="linkSearch" placeholder="Search name, @username or user id" />
+                <button class="btn-link" @click="cancelLink">Cancel</button>
+              </div>
+              <div v-if="linkSearch.trim()" class="picker-list">
+                <button v-for="u in linkMatches" :key="u.id" class="picker-row" :disabled="linkSaving" @click="saveLink(selected, u.id)">
+                  <span>{{ u.display_name || 'Pilgrim' }}</span><span v-if="u.username" class="muted">@{{ u.username }}</span><span class="muted mono">{{ shortId(u.id) }}</span>
                 </button>
-              </td>
-              <td>
-                <code class="code">{{ row.code }}</code>
-                <button class="copy-btn" @click="copyLink(row.code)">{{ copied === row.code ? 'Copied' : 'Copy link' }}</button>
-              </td>
-              <td class="num">{{ num(row.signups) }}</td>
-              <td>
-                <div class="stack" :title="stackTitle(row)">
-                  <span class="sg" :style="{ width: pctOf(row.on_grant, row.signups) + '%' }"></span>
-                  <span class="st" :style="{ width: pctOf(row.trials, row.signups) + '%' }"></span>
-                  <span class="sp" :style="{ width: pctOf(row.paid_conversions, row.signups) + '%' }"></span>
-                  <span class="sw" :style="{ width: pctOf(row.lapsed, row.signups) + '%' }"></span>
+                <div v-if="linkMatches.length === 0" class="note">
+                  <span v-if="usersLoadingList">Loading users…</span>
+                  <template v-else>No match. <button v-if="isUuid(linkSearch)" class="btn-link" :disabled="linkSaving" @click="saveLink(selected, linkSearch.trim())">Link this id</button></template>
                 </div>
-              </td>
-              <td class="num">{{ num(row.joined_pro) }}</td>
-              <td class="num gold">{{ num(row.paid_conversions) }}</td>
-              <td class="num">{{ row.pct_paid != null ? row.pct_paid + '%' : '—' }}</td>
-              <td class="link-cell">
-                <template v-if="linkingCode === row.code">
-                  <div class="link-edit">
-                    <input
-                      v-model="linkSearch"
-                      class="link-input"
-                      placeholder="Search name, @username, or UUID"
-                    />
-                    <button class="link-cancel" @click="cancelLink">Cancel</button>
-                  </div>
-                  <div v-if="linkSearch.trim()" class="link-results">
-                    <button
-                      v-for="u in linkMatches"
-                      :key="u.id"
-                      class="link-result"
-                      :disabled="linkSaving"
-                      @click="saveLink(row, u.id)"
-                    >
-                      <span class="lr-name">{{ u.display_name || 'Pilgrim' }}</span>
-                      <span v-if="u.username" class="lr-handle">@{{ u.username }}</span>
-                      <span class="lr-id">{{ shortId(u.id) }}</span>
-                    </button>
-                    <div v-if="linkMatches.length === 0" class="link-noresult">
-                      <span v-if="usersLoadingList">Loading users…</span>
-                      <template v-else>
-                        No match.
-                        <button
-                          v-if="isUuid(linkSearch)"
-                          class="link-uuid-btn"
-                          :disabled="linkSaving"
-                          @click="saveLink(row, linkSearch.trim())"
-                        >Link this UUID</button>
-                      </template>
-                    </div>
-                  </div>
-                  <span v-if="linkError" class="link-error">{{ linkError }}</span>
-                </template>
-                <template v-else-if="row.linked_user_id">
-                  <button class="linked-user" @click="startLink(row)" title="Click to change the linked user">
-                    {{ row.linked_display_name || (row.linked_username ? '@' + row.linked_username : shortId(row.linked_user_id)) }}
-                  </button>
-                  <button class="link-unlink" @click="unlink(row)" title="Unlink">✕</button>
-                </template>
-                <button v-else class="link-btn" @click="startLink(row)">Link user</button>
-              </td>
-              <td>
-                <div class="row-actions">
-                  <button class="edit-btn" @click="startEdit(row)">Edit</button>
-                  <button class="status-btn" :class="{ on: row.active }" @click="toggleActive(row)">
-                    {{ row.active ? 'Active' : 'Paused' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
+              </div>
+              <span v-if="linkError" class="err">{{ linkError }}</span>
+            </div>
+            <div class="linkrow">
+              <div class="lr-t">
+                <span class="lr-l">Status</span>
+                <span class="lr-v">{{ selected.active ? 'Active: the code gives Pro to new sign-ups' : 'Paused: the code gives no Pro, history kept' }}</span>
+              </div>
+              <button class="btn-ghost" @click="toggleActive(selected)">{{ selected.active ? 'Pause' : 'Turn on' }}</button>
+            </div>
+          </div>
 
-            <!-- Inline edit panel -->
-            <tr v-if="editingCode === row.code" class="detail-row">
-              <td colspan="9">
-                <div class="edit-panel">
-                  <div class="edit-head">
-                    <span class="edit-title">Edit creator</span>
-                    <code class="code">{{ row.code }}</code>
-                    <span class="edit-hint">Code can’t be changed — it’s in existing referral links and attributions.</span>
-                  </div>
-                  <div class="edit-grid">
-                    <div class="input-row">
-                      <label>Creator name</label>
-                      <input v-model="editForm.creator_name" placeholder="Creator's name" />
-                    </div>
-                    <div class="input-row">
-                      <label>Handle</label>
-                      <input v-model="editForm.creator_handle" placeholder="@handle (optional)" />
-                    </div>
-                    <div class="input-row">
-                      <label>Avatar URL</label>
-                      <input v-model="editForm.avatar_url" placeholder="https://…" />
-                    </div>
-                    <div class="input-row">
-                      <label>Pro days <span class="opt">(blank = default)</span></label>
-                      <input v-model="editForm.pro_days" placeholder="default" inputmode="numeric" />
-                    </div>
-                  </div>
-                  <div class="edit-foot">
-                    <span class="form-error" v-if="editError">{{ editError }}</span>
-                    <span class="edit-ok" v-if="editSaved">Saved.</span>
-                    <button class="link-cancel" @click="cancelEdit">Cancel</button>
-                    <button class="create-btn" :disabled="editSaving" @click="saveEdit(row)">{{ editSaving ? 'Saving…' : 'Save changes' }}</button>
-                  </div>
-                </div>
-              </td>
-            </tr>
+          <!-- Monthly content -->
+          <div class="block">
+            <h3 class="bt">Posts per month</h3>
+            <div v-if="trackerLoading === selected.code" class="note">Loading…</div>
+            <template v-else>
+              <div v-for="m in trackerByCode[selected.code] || []" :key="m.id || m.month" class="mrow">
+                <input v-model="m.month" type="month" class="mi month" @change="touchTracker(selected.code, m)" />
+                <label class="mi-l">Posts<input v-model.number="m.posts" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
+                <label class="mi-l">Stories<input v-model.number="m.stories" type="number" min="0" class="mi n" @change="touchTracker(selected.code, m)" /></label>
+                <input v-model="m.notes" class="mi notes" placeholder="Notes" @change="touchTracker(selected.code, m)" />
+                <button class="btn-link" :disabled="trackerSaving === m.id + '-' + m.month" @click="deleteTracker(selected.code, m)" aria-label="Delete month">✕</button>
+              </div>
+              <p v-if="!(trackerByCode[selected.code] || []).length" class="note">No months logged yet.</p>
+              <div class="actions">
+                <span v-if="(trackerByCode[selected.code] || []).length" class="note">{{ trackerTotals(selected.code).posts }} posts, {{ trackerTotals(selected.code).stories }} stories in all</span>
+                <button class="btn-ghost" @click="addTrackerMonth(selected.code)">Add month</button>
+                <button v-if="trackerDirty[selected.code]" class="btn-primary sm" :disabled="trackerSaving === selected.code" @click="saveTrackers(selected.code)">{{ trackerSaving === selected.code ? 'Saving…' : 'Save' }}</button>
+              </div>
+            </template>
+          </div>
 
-            <!-- Expanded detail: linked user + referred list + monthly tracker -->
-            <tr v-if="expanded === row.code" class="detail-row">
-              <td colspan="9">
-                <!-- Deal and private partner page -->
-                <div class="deal-box">
-                  <span class="dl-label">Deal</span>
-                  <div v-if="(dealsByCode[row.code] || []).length" class="deal-list">
-                    <div v-for="d in dealsByCode[row.code]" :key="d.id" class="deal-line" :class="{ 'deal-ended': d.ends_on }">
-                      <span>{{ dealSummary(d) }}<span v-if="d.notes" class="deal-notes"> · {{ d.notes }}</span></span>
-                      <span class="deal-actions">
-                        <button class="link-btn" @click="startDealEdit(d)">Edit</button>
-                        <button v-if="!d.ends_on" class="link-btn" @click="endDeal(row.code, d)">End</button>
-                      </span>
-                    </div>
-                  </div>
-                  <div v-else class="detail-note">No deal yet.</div>
-                  <div class="deal-form">
-                    <select v-model="dealForm.deal_type">
-                      <option value="upfront_plus_share">Upfront + share</option>
-                      <option value="share_only">Share only</option>
-                      <option value="upfront_only">Upfront only</option>
-                      <option value="per_install">Per install</option>
-                      <option value="custom">Custom</option>
-                    </select>
-                    <label>Upfront $ <input v-model="dealForm.upfront" inputmode="decimal" placeholder="20" /></label>
-                    <label>Share % <input v-model="dealForm.pct" inputmode="decimal" placeholder="20" /></label>
-                    <label>Months <input v-model="dealForm.months" inputmode="numeric" placeholder="1" /></label>
-                    <label v-if="dealForm.deal_type === 'per_install'">Per install $ <input v-model="dealForm.perInstall" inputmode="decimal" placeholder="1" /></label>
-                    <input v-model="dealForm.notes" class="deal-notes-input" placeholder="Notes, e.g. $20 per post + 20% of first payment" />
-                    <button class="create-btn" :disabled="dealSaving" @click="saveDeal(row.code)">{{ dealSaving ? 'Saving…' : (editingDealId ? 'Save deal' : 'Add deal') }}</button>
-                    <button v-if="editingDealId" class="link-btn" @click="cancelDealEdit">Cancel</button>
-                  </div>
-                  <span class="form-error" v-if="dealError">{{ dealError }}</span>
-                  <span class="dl-label">Links</span>
-                  <div class="deal-link">
-                    <code class="code page-link">joinfides.com/i/{{ row.code }}</code>
-                    <button class="copy-btn" @click="copyLink(row.code)">{{ copied === row.code ? 'Copied' : 'Copy invite link' }}</button>
-                  </div>
-                  <div class="deal-link">
-                    <button class="copy-btn" :disabled="pageLinkBusy" @click="makePageLink(row.code)">{{ linkSince[row.code] || pageLinks[row.code] ? 'Make new partner page link' : 'Make partner page link' }}</button>
-                    <template v-if="pageLinks[row.code]">
-                      <code class="code page-link">{{ pageLinks[row.code] }}</code>
-                      <button class="copy-btn" @click="copyText(pageLinks[row.code])">Copy</button>
-                      <span class="detail-note">Shown once, so send it now. Any older link for {{ row.creator_name || row.code }} stopped working.</span>
-                    </template>
-                    <span v-else-if="linkSince[row.code]" class="detail-note">A link from {{ formatDate(linkSince[row.code] || "") }} works. It can't be shown again; a new one replaces it.</span>
-                    <span v-else class="detail-note">No partner page link yet.</span>
-                  </div>
-                </div>
-                <!-- Linked user -->
-                <div class="detail-link">
-                  <span class="dl-label">Linked creator account</span>
-                  <template v-if="linkingCode === row.code">
-                    <div class="link-edit">
-                      <input
-                        v-model="linkSearch"
-                        class="link-input wide"
-                        placeholder="Search name, @username, or UUID"
-                      />
-                      <button class="link-cancel" @click="cancelLink">Cancel</button>
-                    </div>
-                    <div v-if="linkSearch.trim()" class="link-results">
-                      <button
-                        v-for="u in linkMatches"
-                        :key="u.id"
-                        class="link-result"
-                        :disabled="linkSaving"
-                        @click="saveLink(row, u.id)"
-                      >
-                        <span class="lr-name">{{ u.display_name || 'Pilgrim' }}</span>
-                        <span v-if="u.username" class="lr-handle">@{{ u.username }}</span>
-                        <span class="lr-id">{{ shortId(u.id) }}</span>
-                      </button>
-                      <div v-if="linkMatches.length === 0" class="link-noresult">
-                        <span v-if="usersLoadingList">Loading users…</span>
-                        <template v-else>
-                          No match.
-                          <button
-                            v-if="isUuid(linkSearch)"
-                            class="link-uuid-btn"
-                            :disabled="linkSaving"
-                            @click="saveLink(row, linkSearch.trim())"
-                          >Link this UUID</button>
-                        </template>
-                      </div>
-                    </div>
-                    <span v-if="linkError" class="link-error">{{ linkError }}</span>
-                  </template>
-                  <template v-else-if="row.linked_user_id">
-                    <span class="dl-linked">{{ row.linked_display_name || (row.linked_username ? '@' + row.linked_username : shortId(row.linked_user_id)) }}</span>
-                    <button class="link-btn" @click="startLink(row)">Change</button>
-                    <button class="link-unlink" @click="unlink(row)">Unlink</button>
-                  </template>
-                  <template v-else>
-                    <span class="dl-none">Not linked</span>
-                    <button class="link-btn" @click="startLink(row)">Link a user</button>
-                  </template>
-                </div>
+          <!-- People -->
+          <div class="block">
+            <h3 class="bt">People who joined <span class="bt-n">{{ (usersByCode[selected.code] || []).length }}</span></h3>
+            <div v-if="usersLoading === selected.code" class="note">Loading…</div>
+            <p v-else-if="!(usersByCode[selected.code] || []).length" class="note">No one has joined with this code yet.</p>
+            <div v-else class="people">
+              <div v-for="u in usersByCode[selected.code]" :key="u.user_id" class="person">
+                <span class="p-n">{{ u.display_name || (u.username ? '@' + u.username : 'Pilgrim') }}</span>
+                <span class="p-d">{{ formatDate(u.redeemed_at) }}</span>
+                <span class="pill" :class="'st-' + u.status">{{ statusLabel(u.status) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </transition>
 
-                <!-- Monthly tracker -->
-                <div class="tracker">
-                  <div class="tracker-head">
-                    <span class="dl-label">Monthly content tracker</span>
-                    <span class="tracker-sub">Posts &amp; stories about us, per month</span>
-                  </div>
-                  <div v-if="trackerLoading === row.code" class="detail-note">Loading…</div>
-                  <template v-else>
-                    <table v-if="(trackerByCode[row.code] || []).length" class="tracker-table">
-                      <thead>
-                        <tr>
-                          <th>Month</th>
-                          <th class="num">Posts</th>
-                          <th class="num">Stories</th>
-                          <th>Notes</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="m in trackerByCode[row.code]" :key="m.id || m.month">
-                          <td>
-                            <input
-                              v-model="m.month"
-                              type="month"
-                              class="tracker-input month"
-                              @change="touchTracker(row.code, m)"
-                            />
-                          </td>
-                          <td class="num">
-                            <input
-                              v-model.number="m.posts"
-                              type="number"
-                              min="0"
-                              class="tracker-input num"
-                              @change="touchTracker(row.code, m)"
-                            />
-                          </td>
-                          <td class="num">
-                            <input
-                              v-model.number="m.stories"
-                              type="number"
-                              min="0"
-                              class="tracker-input num"
-                              @change="touchTracker(row.code, m)"
-                            />
-                          </td>
-                          <td>
-                            <input
-                              v-model="m.notes"
-                              class="tracker-input notes"
-                              placeholder="—"
-                              @change="touchTracker(row.code, m)"
-                            />
-                          </td>
-                          <td>
-                            <button class="tracker-del" @click="deleteTracker(row.code, m)" :disabled="trackerSaving === m.id + '-' + m.month" title="Delete">✕</button>
-                          </td>
-                        </tr>
-                      </tbody>
-                      <tfoot>
-                        <tr>
-                          <td>Total</td>
-                          <td class="num">{{ trackerTotals(row.code).posts }}</td>
-                          <td class="num">{{ trackerTotals(row.code).stories }}</td>
-                          <td></td>
-                          <td></td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                    <div v-else class="detail-note">No months logged yet.</div>
-                    <div class="tracker-foot">
-                      <button class="tracker-add" @click="addTrackerMonth(row.code)">+ Add month</button>
-                      <button
-                        v-if="trackerDirty[row.code]"
-                        class="create-btn sm"
-                        :disabled="trackerSaving === row.code"
-                        @click="saveTrackers(row.code)"
-                      >{{ trackerSaving === row.code ? 'Saving…' : 'Save tracker' }}</button>
-                    </div>
-                  </template>
-                </div>
-
-                <!-- Referred users -->
-                <div v-if="usersLoading === row.code" class="detail-note">Loading…</div>
-                <div v-else-if="(usersByCode[row.code] || []).length === 0" class="detail-note">No signups yet for this code.</div>
-                <div v-else class="referred-list">
-                  <div class="referred-head">
-                    <span>Referred user</span><span>Joined</span><span>Status</span>
-                  </div>
-                  <div v-for="u in usersByCode[row.code]" :key="u.user_id" class="referred-row">
-                    <div class="referred-who">
-                      <span class="referred-name">{{ u.display_name || (u.username ? '@' + u.username : 'Pilgrim') }}</span>
-                      <span v-if="u.username && u.display_name" class="referred-handle">@{{ u.username }}</span>
-                    </div>
-                    <span class="referred-date">{{ formatDate(u.redeemed_at) }}</span>
-                    <span class="status-pill" :class="u.status">{{ statusLabel(u.status) }}</span>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </template>
-          <tr v-if="!loading && rows.length === 0">
-            <td colspan="9" class="empty">No creator codes yet. Create one above.</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="legend">
-        <span><i class="sg"></i>On free Pro now</span>
-        <span><i class="st"></i>In trial</span>
-        <span><i class="sp"></i>Paid</span>
-        <span><i class="sw"></i>Lapsed (free ended, no purchase)</span>
-      </div>
-    </div>
+    <!-- Drawer: new partner -->
+    <transition name="drawer">
+      <aside v-if="createOpen" class="drawer">
+        <div class="dr-head">
+          <div class="dr-id"><h2 class="dr-name">New partner</h2><span class="dr-meta">They get a code and an invite link right away.</span></div>
+          <button class="x" aria-label="Close" @click="createOpen = false">✕</button>
+        </div>
+        <div class="dr-body">
+          <div class="block">
+            <div class="form">
+              <label class="f">Code<input v-model="newCode" placeholder="RYAN" maxlength="32" @input="newCode = newCode.toUpperCase().replace(/[^0-9A-Z]/g, '')" /></label>
+              <label class="f">Name<input v-model="newName" placeholder="Partner's name" /></label>
+              <label class="f">Handle<input v-model="newHandle" placeholder="@handle" /></label>
+              <label class="f">Pro days for friends<input v-model="newDays" placeholder="14" inputmode="numeric" /></label>
+              <label class="f wide">Picture link<input v-model="newAvatar" placeholder="https://…" /></label>
+            </div>
+            <p class="note">People who join with this code get that many days of Pro and see the Pro unlocked screen with the partner's name. Blank means 14. A change applies to new sign-ups only.</p>
+            <div class="actions">
+              <span class="err" v-if="formError">{{ formError }}</span>
+              <button class="btn-primary sm" :disabled="creating" @click="createCode">{{ creating ? 'Creating…' : 'Create partner' }}</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </transition>
+    <div v-if="selected || createOpen" class="scrim" @click="expanded = null; createOpen = false"></div>
   </div>
 </template>
 
@@ -413,6 +261,8 @@ const rows = ref<any[]>([])
 // Paused partners stay in the database with their history; they're just out of the way here.
 const showPaused = ref(false)
 const pausedCount = computed(() => rows.value.filter((r) => !r.active).length)
+const activeCount = computed(() => rows.value.filter((r) => r.active).length)
+const createOpen = ref(false)
 const visibleRows = computed(() => (showPaused.value ? rows.value : rows.value.filter((r) => r.active)))
 
 const newCode = ref('')
@@ -437,8 +287,6 @@ const editError = ref('')
 const editSaved = ref(false)
 
 function startEdit(row: any) {
-  // Collapse the expand panel if open — the edit panel replaces it visually.
-  expanded.value = null
   editingCode.value = row.code
   editError.value = ''
   editSaved.value = false
@@ -448,9 +296,6 @@ function startEdit(row: any) {
   editForm.pro_days = row.pro_days != null ? String(row.pro_days) : ''
 }
 
-function cancelEdit() {
-  editingCode.value = null
-}
 
 async function saveEdit(row: any) {
   editError.value = ''
@@ -495,7 +340,6 @@ async function saveEdit(row: any) {
   row.pro_days = days
   editSaved.value = true
   setTimeout(() => { editSaved.value = false }, 2000)
-  setTimeout(() => { editingCode.value = null }, 800)
 }
 
 // Link-to-user editing: search users by name / @username / id, or paste a UUID.
@@ -601,6 +445,7 @@ async function unlink(row: any) {
 
 // Drill-down: which creator is expanded, and the per-user list per code.
 const expanded = ref<string | null>(null)
+const selected = computed(() => rows.value.find((r) => r.code === expanded.value) || null)
 const usersByCode = ref<Record<string, any[]>>({})
 const usersLoading = ref<string | null>(null)
 
@@ -708,10 +553,14 @@ async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text) } catch { /* clipboard unavailable */ }
 }
 
+function openPartner(row: any) {
+  createOpen.value = false
+  if (expanded.value === row.code) { expanded.value = null; return }
+  startEdit(row)
+  toggleExpand(row.code)
+}
+
 async function toggleExpand(code: string) {
-  // Collapse the inline edit panel if it's open — expand replaces it.
-  editingCode.value = null
-  if (expanded.value === code) { expanded.value = null; return }
   expanded.value = code
   dealError.value = ''
   cancelDealEdit()
@@ -837,6 +686,7 @@ async function createCode() {
   newHandle.value = ''
   newAvatar.value = ''
   newDays.value = ''
+  createOpen.value = false
   await load()
 }
 
@@ -1016,768 +866,132 @@ onMounted(load)
 </script>
 
 <style scoped>
-.funnel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.paused-toggle { background: none; border: none; padding: 0; font-family: var(--sans); font-size: 12px; color: var(--gold); cursor: pointer; }
-.paused-toggle:hover { text-decoration: underline; }
+.partners { max-width: 1040px; }
 
-.creators {
-  max-width: 1100px;
-}
+.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.ph-title { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.05; letter-spacing: -0.01em; margin: 0; color: var(--text); }
+.ph-sub { margin: 8px 0 0; font-size: 14px; color: var(--text-2); }
 
-.page-title {
-  font-family: var(--serif);
-  font-size: 24px;
-  color: var(--text);
-  font-weight: 440;
-  margin: 0 0 6px;
-}
-.subtitle {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--text-3);
-  margin: 0 0 22px;
-  max-width: 620px;
-  line-height: 1.5;
-}
+.btn-primary { font-family: var(--sans); font-size: 13px; font-weight: 500; color: #EFEAE1; background: var(--text); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; transition: background .15s ease; white-space: nowrap; }
+.btn-primary:hover:not(:disabled) { background: var(--gold); }
+.btn-primary:disabled { opacity: .5; cursor: default; }
+.btn-primary.sm { padding: 8px 15px; font-size: 12.5px; }
+.btn-ghost { font-family: var(--sans); font-size: 12.5px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; cursor: pointer; white-space: nowrap; transition: border-color .15s ease, background .15s ease; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--text-3); background: rgba(22,34,70,0.03); }
+.btn-ghost:disabled { opacity: .5; cursor: default; }
+.btn-link { font-family: var(--sans); font-size: 12.5px; color: var(--gold); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.btn-link:hover:not(:disabled) { text-decoration: underline; }
 
-.statstrip {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 26px;
-  flex-wrap: wrap;
-}
-.stat {
-  flex: 1;
-  min-width: 120px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.stat .n {
-  font-family: var(--serif);
-  font-size: 26px;
-  color: var(--text);
-  line-height: 1;
-}
-.stat .n.gold {
-  color: var(--gold-light);
-}
-.stat .l {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+.sum { padding: 18px 0 16px; display: flex; flex-direction: column; gap: 6px; }
+.sum + .sum { padding-left: 22px; border-left: 1px solid var(--line); }
+.sum-n { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.sum-l, .mini-l, .lr-l { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.accent { color: var(--gold); }
 
-.section {
-  margin-bottom: 30px;
-}
-.section-title {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--text-3);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 0 0 12px;
-}
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.list-hint { font-size: 12.5px; color: var(--text-3); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(22,34,70,0.06); }
+.seg button { font-family: var(--sans); font-size: 12.5px; color: var(--text-2); background: none; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(22,34,70,0.12); }
+.seg-n { font-size: 11px; color: var(--text-3); }
 
-.form-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px;
-}
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-.input-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.input-row label {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.input-row label .opt {
-  color: var(--text-3);
-  opacity: 0.6;
-}
-.input-row input {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--text);
-  background: var(--bg, #0c0c0c);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 9px 11px;
-  outline: none;
-}
-.input-row input:focus {
-  border-color: var(--gold);
-}
-.form-foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  margin-top: 16px;
-}
-.form-error {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: #B3261E;
-  margin-right: auto;
-}
-.create-btn {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
-  color: #EFEAE1;
-  background: var(--gold);
-  border: none;
-  border-radius: 6px;
-  padding: 9px 18px;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-.create-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.create-btn.sm {
-  font-size: 12px;
-  padding: 6px 14px;
-}
-.hint {
-  font-family: var(--sans);
-  font-size: 11.5px;
-  color: var(--text-3);
-  line-height: 1.5;
-  margin: 14px 0 0;
-}
-.hint code {
-  font-family: monospace;
-  font-size: 11px;
-  color: var(--text-2);
-}
+.tbl { border-top: 1px solid var(--line); }
+.tr { display: grid; grid-template-columns: minmax(200px, 2.2fr) 1fr 0.8fr 0.8fr 0.7fr 0.7fr 0.9fr; align-items: center; gap: 12px; width: 100%; padding: 13px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-family: var(--sans); font-size: 13.5px; color: var(--text); cursor: pointer; transition: background .12s ease; }
+.tr:hover { background: rgba(22,34,70,0.035); }
+.tr.sel { background: rgba(38,71,148,0.07); }
+.tr.off { color: var(--text-3); }
+.tr.th { cursor: default; padding-top: 10px; padding-bottom: 10px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.tr.th:hover { background: none; }
+.r { text-align: right; }
+.tnum { font-variant-numeric: tabular-nums; }
+.strong { font-weight: 600; }
+.who { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.who-t { display: flex; flex-direction: column; min-width: 0; }
+.who-n { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-h { font-size: 12px; color: var(--text-3); }
+.av { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--raised) center/cover no-repeat; display: grid; place-items: center; font-family: var(--serif); font-size: 14px; color: var(--text-2); text-transform: uppercase; }
+.av.lg { width: 46px; height: 46px; font-size: 20px; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: .02em; color: var(--text-2); background: rgba(22,34,70,0.05); padding: 2px 7px; border-radius: 6px; }
+.pill { display: inline-block; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(22,34,70,0.06); color: var(--text-2); white-space: nowrap; }
+.pill-on { background: rgba(47,122,75,0.12); color: #2F7A4B; }
+.pill-off { background: rgba(22,34,70,0.06); color: var(--text-3); }
+.st-paid { background: rgba(38,71,148,0.12); color: var(--gold); }
+.st-trial { background: rgba(47,122,75,0.12); color: #2F7A4B; }
+.st-lapsed { color: var(--text-3); }
+.empty { padding: 28px 10px; font-size: 13px; color: var(--text-3); }
 
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--sans);
-  font-size: 13px;
-}
-.data-table th {
-  background: var(--surface);
-  color: var(--text-3);
-  font-weight: 500;
-  text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-.data-table th.num,
-.data-table td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.data-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-2);
-}
-.data-table td.gold {
-  color: var(--gold-light);
-}
-tr.paused {
-  opacity: 0.5;
-}
-.empty {
-  text-align: center;
-  color: var(--text-3);
-  padding: 32px 12px;
-}
+.scrim { position: fixed; inset: 0; background: rgba(22,34,70,0.18); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); z-index: 41; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -18px 0 40px -20px rgba(22,34,70,0.25); display: flex; flex-direction: column; }
+.drawer-enter-active, .drawer-leave-active { transition: transform .26s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+.drawer-enter-from, .drawer-leave-to { transform: translateX(24px); opacity: 0; }
+.dr-head { display: flex; align-items: center; gap: 14px; padding: 22px 26px 18px; border-bottom: 1px solid var(--line); }
+.dr-id { flex: 1; min-width: 0; }
+.dr-name { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0 0 4px; color: var(--text); }
+.dr-meta { font-size: 12.5px; color: var(--text-3); }
+.x { background: none; border: 0; font-size: 15px; color: var(--text-3); cursor: pointer; padding: 6px; border-radius: 8px; }
+.x:hover { color: var(--text); background: rgba(22,34,70,0.05); }
+.dr-body { overflow-y: auto; padding: 4px 26px 40px; }
+.block { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.block:last-child { border-bottom: 0; }
+.bt { font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 12px; display: flex; gap: 8px; }
+.bt-n { color: var(--text-2); }
 
-.creator-cell {
-  display: flex;
-  flex-direction: column;
-}
-.creator-name {
-  color: var(--text);
-}
-.creator-handle {
-  font-size: 11px;
-  color: var(--text-3);
-}
-.code {
-  font-family: monospace;
-  font-size: 12px;
-  color: var(--text);
-  background: var(--surface);
-  padding: 2px 7px;
-  border-radius: 4px;
-  margin-right: 8px;
-}
-.copy-btn {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--gold-light);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-.copy-btn:hover {
-  text-decoration: underline;
-}
-.status-btn {
-  font-family: var(--sans);
-  font-size: 11px;
-  padding: 3px 10px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: none;
-  color: var(--text-3);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.status-btn.on {
-  color: #2F7A4B;
-  border-color: rgba(52, 199, 89, 0.4);
-}
+.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.mini > div { display: flex; flex-direction: column; gap: 4px; }
+.mini-n { font-family: var(--serif); font-size: 24px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.stack { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(22,34,70,0.08); }
+.stack span { height: 100%; }
+.sg { background: #9AA0B8; } .st { background: #2F7A4B; } .sp { background: #264794; } .sw { background: #D3CFC3; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11.5px; color: var(--text-3); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 
-/* ── Row actions (Edit + status) ── */
-.row-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.edit-btn {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--gold-light);
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 3px 10px;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.edit-btn:hover {
-  border-color: var(--gold);
-}
+.linkrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.linkrow + .linkrow { border-top: 1px dashed var(--line); }
+.lr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lr-v { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.muted { color: var(--text-3); }
+.mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+.note { font-size: 12.5px; color: var(--text-3); margin: 6px 0 0; line-height: 1.5; }
 
-/* ── Inline edit panel ── */
-.edit-panel {
-  padding: 4px 2px 6px;
-}
-.edit-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-.edit-title {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-.edit-hint {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-}
-.edit-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin-bottom: 14px;
-}
-.edit-grid .input-row input {
-  width: 100%;
-  box-sizing: border-box;
-}
-.edit-foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-.edit-ok {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: #2F7A4B;
-  margin-right: auto;
-}
+.deal { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--surface); }
+.deal.ended { opacity: .55; }
+.deal-t { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--text); }
+.deal-n { font-size: 12px; color: var(--text-3); }
 
-/* ── Link-to-user ── */
-.link-cell {
-  white-space: nowrap;
-}
-.link-btn {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--gold-light);
-  background: none;
-  border: 1px dashed var(--line);
-  border-radius: 4px;
-  padding: 3px 9px;
-  cursor: pointer;
-}
-.link-btn:hover {
-  border-color: var(--gold);
-}
-.linked-user {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: middle;
-}
-.linked-user:hover {
-  color: var(--gold-light);
-}
-.link-unlink {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  margin-left: 6px;
-}
-.link-unlink:hover {
-  color: #B3261E;
-}
-.link-edit {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.link-input {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text);
-  background: var(--bg, #0c0c0c);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 4px 7px;
-  outline: none;
-  width: 150px;
-}
-.link-input:focus {
-  border-color: var(--gold);
-}
-.link-save {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: #EFEAE1;
-  background: var(--gold);
-  border: none;
-  border-radius: 4px;
-  padding: 4px 9px;
-  cursor: pointer;
-}
-.link-save:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.link-cancel {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.link-error {
-  display: block;
-  font-family: var(--sans);
-  font-size: 10.5px;
-  color: #B3261E;
-  margin-top: 3px;
-}
-.link-results {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
-  max-width: 220px;
-}
-.link-result {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text);
-  background: var(--bg, #0c0c0c);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 5px 8px;
-  cursor: pointer;
-  text-align: left;
-}
-.link-result:hover {
-  border-color: var(--gold);
-}
-.link-result:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.lr-name {
-  font-weight: 600;
-}
-.lr-handle {
-  color: var(--gold);
-  font-size: 10.5px;
-}
-.lr-id {
-  margin-left: auto;
-  color: var(--text-3);
-  font-size: 10px;
-  font-family: var(--mono, monospace);
-}
-.link-noresult {
-  font-family: var(--sans);
-  font-size: 10.5px;
-  color: var(--text-3);
-  padding: 3px 2px;
-}
-.link-uuid-btn {
-  font-family: var(--sans);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--gold);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0 0 0 4px;
-}
-.detail-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 2px 12px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.dl-label {
-  font-family: var(--sans);
-  font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.dl-linked {
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--gold);
-}
-.dl-none {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.link-input.wide {
-  width: 240px;
-  max-width: 60vw;
-}
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 12px; }
+.f { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.f.wide { grid-column: 1 / -1; }
+.f input, .f select, .picker input, .mi { font-family: var(--sans); font-size: 13.5px; color: var(--text); background: var(--surface); border: 1px solid transparent; box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; padding: 9px 11px; outline: none; transition: box-shadow .15s ease; width: 100%; box-sizing: border-box; }
+.f input:focus, .f select:focus, .picker input:focus, .mi:focus { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.actions .note { margin: 0 auto 0 0; }
+.err { font-size: 12.5px; color: #B3261E; margin-right: auto; }
+.ok { font-size: 12.5px; color: #2F7A4B; }
 
-/* ── Monthly tracker ── */
-.tracker {
-  padding: 4px 2px 14px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.tracker-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.tracker-sub {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-}
-.tracker-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--sans);
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-.tracker-table th {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  font-weight: 500;
-  text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--line);
-}
-.tracker-table th.num {
-  text-align: right;
-}
-.tracker-table td {
-  padding: 5px 8px;
-  border-bottom: 0.5px solid var(--line);
-  color: var(--text-2);
-}
-.tracker-table td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.tracker-table tfoot td {
-  font-weight: 600;
-  color: var(--text);
-  border-bottom: none;
-  border-top: 1px solid var(--line);
-}
-.tracker-input {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text);
-  background: var(--bg, #0c0c0c);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 4px 7px;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-}
-.tracker-input:focus {
-  border-color: var(--gold);
-}
-.tracker-input.num {
-  width: 64px;
-  text-align: right;
-}
-.tracker-input.month {
-  width: 130px;
-}
-.tracker-input.notes {
-  min-width: 140px;
-}
-.tracker-del {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-.tracker-del:hover {
-  color: #B3261E;
-}
-.tracker-del:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.tracker-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.tracker-add {
-  font-family: var(--sans);
-  font-size: 12px;
-  color: var(--gold-light);
-  background: none;
-  border: 1px dashed var(--line);
-  border-radius: 4px;
-  padding: 4px 10px;
-  cursor: pointer;
-}
-.tracker-add:hover {
-  border-color: var(--gold);
-}
+.picker { margin: 4px 0 8px; }
+.picker-in { display: flex; gap: 8px; align-items: center; }
+.picker-list { margin-top: 6px; border-radius: 10px; background: var(--surface); overflow: hidden; }
+.picker-row { display: flex; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; font-family: var(--sans); font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
+.picker-row:hover { background: rgba(38,71,148,0.06); }
 
-/* ── Drill-down: who got referred ── */
-.creator-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-}
-.chev {
-  color: var(--text-3);
-  font-size: 11px;
-  transition: transform 0.15s;
-  display: inline-block;
-}
-.chev.open {
-  transform: rotate(90deg);
-  color: var(--gold-light);
-}
-tr.row-open td {
-  border-bottom-color: transparent;
-}
-.detail-row td {
-  padding: 0 12px 14px;
-  background: rgba(22, 34, 70, 0.03);
-}
-.detail-note {
-  font-family: var(--sans);
-  font-size: 12.5px;
-  color: var(--text-3);
-  padding: 10px 4px;
-}
-.referred-list {
-  display: flex;
-  flex-direction: column;
-  padding: 4px 0 2px;
-}
-.referred-head,
-.referred-row {
-  display: grid;
-  grid-template-columns: 1fr auto 90px;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 6px;
-}
-.referred-head {
-  font-family: var(--sans);
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  padding-bottom: 4px;
-}
-.referred-head span:nth-child(2),
-.referred-row .referred-date {
-  text-align: right;
-}
-.referred-head span:nth-child(3),
-.referred-row .status-pill {
-  justify-self: end;
-}
-.referred-row {
-  border-top: 0.5px solid var(--line);
-  font-family: var(--sans);
-  font-size: 13px;
-}
-.referred-who {
-  display: flex;
-  flex-direction: column;
-}
-.referred-name {
-  color: var(--text);
-}
-.referred-handle {
-  font-size: 11px;
-  color: var(--text-3);
-}
-.referred-date {
-  font-size: 12px;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-.status-pill {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 100px;
-  white-space: nowrap;
-}
-.status-pill.signed_up {
-  color: var(--text-3);
-  background: var(--surface);
-}
-.status-pill.trial {
-  color: var(--gold-light);
-  background: rgba(38, 71, 148, 0.12);
-}
-/* ── "Where they are now" stacked bar ── */
-.data-table th.where { width: 180px; }
-.stack {
-  display: flex;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--bg, #0c0c0c);
-  width: 170px;
-}
-.stack span { display: block; height: 100%; }
-.stack .sg { background: #264794; }
-.stack .st { background: var(--gold); }
-.stack .sp { background: #2F7A4B; }
-.stack .sw { background: #A8481F; opacity: 0.7; }
-.legend {
-  display: flex;
-  gap: 16px;
-  margin: 14px 2px 0;
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text-3);
-  flex-wrap: wrap;
-}
-.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-.legend .sg { background: #264794; }
-.legend .st { background: var(--gold); }
-.legend .sp { background: #2F7A4B; }
-.legend .sw { background: #A8481F; opacity: 0.7; }
+.mrow { display: grid; grid-template-columns: 130px 86px 86px 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+.mi-l { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: var(--text-3); }
+.mi { padding: 7px 9px; font-size: 13px; }
 
-.status-pill.paid {
-  color: #2F7A4B;
-  background: rgba(52, 199, 89, 0.12);
-}
-.status-pill.on_grant {
-  color: #5aa9e6;
-  background: rgba(90, 169, 230, 0.12);
-}
-.status-pill.lapsed {
-  color: var(--text-3);
-  background: rgba(255, 107, 94, 0.08);
-}
+.people { display: flex; flex-direction: column; }
+.person { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.person:last-child { border-bottom: 0; }
+.p-n { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-d { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-@media (max-width: 640px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-  .edit-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 760px) {
+  .ph { flex-direction: column; align-items: flex-start; }
+  .summary { grid-template-columns: 1fr 1fr; }
+  .sum:nth-child(3) { padding-left: 0; border-left: 0; }
+  .tr { grid-template-columns: 1.6fr 0.6fr 0.6fr 0.8fr; }
+  .tr > :nth-child(2), .tr > :nth-child(4), .tr > :nth-child(6) { display: none; }
+  .list-hint { display: none; }
+  .mrow { grid-template-columns: 1fr 1fr; }
 }
-.deal-box { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-.deal-line { font-size: 13px; color: var(--text); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.deal-line.deal-ended { opacity: 0.55; }
-.deal-actions { display: flex; gap: 10px; flex-shrink: 0; }
-
-.deal-notes { opacity: 0.7; }
-.deal-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.deal-form label { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.8; }
-.deal-form input, .deal-form select { width: 72px; }
-.deal-form select { width: auto; }
-.deal-form .deal-notes-input { width: 260px; }
-.deal-link { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.page-link { word-break: break-all; }
 </style>
