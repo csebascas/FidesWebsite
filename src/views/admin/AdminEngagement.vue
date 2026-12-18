@@ -145,10 +145,10 @@ onMounted(async () => {
 
 <style scoped>
 .engagement { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 .note.small { padding: 8px 0; }
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }

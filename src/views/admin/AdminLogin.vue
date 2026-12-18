@@ -1,8 +1,8 @@
 <template>
   <div class="login-page">
-    <div class="login-glow"></div>
-    <form class="login-box" :class="{ shake: shaking }" @submit.prevent="handleLogin">
-      <h1 class="wordmark">Fides</h1>
+        <form class="login-box" :class="{ shake: shaking }" @submit.prevent="handleLogin">
+      <h1 class="wordmark"><i class="glyph" aria-hidden="true"></i>Fides</h1>
+      <p class="kicker">Admin</p>
 
       <div class="field">
         <label for="email">Email</label>
@@ -27,8 +27,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { usePaperAdmin } from '../../lib/paperAdmin'
 
 const router = useRouter()
+usePaperAdmin()
 const email = ref('')
 const password = ref('')
 const error = ref('')
@@ -63,6 +65,7 @@ async function handleLogin() {
 <style scoped>
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,20 +74,13 @@ async function handleLogin() {
   overflow: hidden;
 }
 
-.login-glow {
-  position: absolute;
-  top: 12vh;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 420px;
-  height: 300px;
-  background: radial-gradient(closest-side, rgba(196, 145, 44, 0.10), transparent);
-  pointer-events: none;
-}
-
 .login-box {
-  width: 320px;
+  width: 340px;
   position: relative;
+  padding: 36px 32px 28px;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -40px rgba(22, 34, 70, 0.35);
   animation: rise 0.2s ease-out;
 }
 
@@ -106,74 +102,101 @@ async function handleLogin() {
 }
 
 .wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 420;
+  letter-spacing: -0.01em;
   color: var(--text);
+  margin: 0;
+}
+
+.glyph {
+  display: block;
+  width: 21px;
+  height: 27px;
+  background: currentColor;
+  -webkit-mask: url('/brand/fides-mark.png') center / contain no-repeat;
+  mask: url('/brand/fides-mark.png') center / contain no-repeat;
+}
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
   text-align: center;
-  margin: 0 0 26px;
+  margin: 8px 0 28px;
 }
 
 .field label {
   display: block;
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 6px;
+  color: var(--text-2);
+  margin-bottom: 7px;
 }
 
 .field input {
   width: 100%;
-  background: var(--raised);
+  background: var(--bg);
   border: none;
   outline: none;
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 12px 14px;
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--text);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
   transition: box-shadow 0.15s ease;
 }
 
 .field input:focus {
-  box-shadow: 0 0 0 1px var(--gold);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
 .error {
   font-family: var(--sans);
-  font-size: 11px;
-  color: var(--streak);
-  margin: -4px 0 10px;
+  font-size: 12px;
+  color: #B3261E;
+  margin: -6px 0 12px;
 }
 
 .btn-gold {
   width: 100%;
-  background: var(--gold);
-  color: #0c0c0c;
+  height: 48px;
+  background: var(--text);
+  color: #EFEAE1;
   border: none;
-  border-radius: 6px;
-  padding: 13px;
+  border-radius: 999px;
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 550;
   cursor: pointer;
-  margin-top: 4px;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  margin-top: 6px;
+  transition: transform 0.12s ease, background-color 0.2s ease, opacity 0.15s ease;
 }
 
+.btn-gold:hover { background: var(--gold); }
 .btn-gold:active { transform: scale(0.97); }
 .btn-gold:disabled { opacity: 0.6; cursor: default; }
+.btn-gold:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 .foot {
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-3);
   text-align: center;
-  margin-top: 14px;
+  margin-top: 16px;
   line-height: 1.6;
 }
 </style>

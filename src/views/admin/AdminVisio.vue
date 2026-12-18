@@ -1034,7 +1034,7 @@ async function saveLesson() {
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; background: var(--surface); border: 0.5px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; color: var(--text); }
 .chip:hover { border-color: var(--gold); }
-.chip.sel { border-color: var(--gold); background: rgba(196,145,44,0.06); }
+.chip.sel { border-color: var(--gold); background: rgba(38, 71, 148,0.06); }
 .chip.new { color: var(--gold-light); justify-content: center; }
 .chip-name { font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
 .chip-sub { font-family: var(--sans); font-size: 10.5px; color: var(--text-3); }
@@ -1051,7 +1051,7 @@ async function saveLesson() {
 .fld textarea:focus { outline: none; border-color: var(--gold); }
 
 .row-btns { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-.btn { background: var(--gold); color: #0C0C0C; border: none; border-radius: 6px; padding: 9px 16px; font-family: var(--sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.btn { background: var(--gold); color: #EFEAE1; border: none; border-radius: 6px; padding: 9px 16px; font-family: var(--sans); font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.ghost { background: var(--raised); color: var(--text); border: 0.5px solid var(--line); }
 .btn.tiny { padding: 5px 10px; font-size: 11px; }
@@ -1075,7 +1075,7 @@ async function saveLesson() {
 .marker .resize::before { content: ''; position: absolute; inset: -14px; }
 .marker .tag { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-family: var(--sans); font-size: 9px; color: var(--gold-light); background: rgba(10,9,8,0.85); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
 .marker.poly { position: absolute; left: 0; top: 0; overflow: visible; }
-.marker.poly polygon { fill: rgba(196,145,44,0.12); stroke: var(--gold); stroke-width: 1.5; }
+.marker.poly polygon { fill: rgba(38, 71, 148,0.12); stroke: var(--gold); stroke-width: 1.5; }
 .marker.poly.sel polygon { stroke: var(--gold-light); }
 
 .regions { position: sticky; top: 20px; }
@@ -1086,7 +1086,7 @@ async function saveLesson() {
 .scene-steps { max-width: 720px; }
 .step-card { background: var(--surface); border: 0.5px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
 .step-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
-.step-type { font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); background: rgba(196,145,44,0.1); border-radius: 4px; padding: 2px 7px; }
+.step-type { font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); background: rgba(38, 71, 148,0.1); border-radius: 4px; padding: 2px 7px; }
 .step-label { font-family: var(--sans); font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .step-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .hotspots-edit { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--line); }
@@ -1095,7 +1095,7 @@ async function saveLesson() {
 .hotspot-region { font-family: var(--sans); font-size: 11.5px; color: var(--gold-light); padding-top: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hotspot-row textarea { background: var(--raised); border: 0.5px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--text); font-family: var(--sans); font-size: 12.5px; line-height: 1.45; resize: vertical; }
 .hotspot-row textarea:focus { outline: none; border-color: var(--gold); }
-.step-card.focused { border-color: var(--gold); background: rgba(196,145,44,0.05); }
+.step-card.focused { border-color: var(--gold); background: rgba(38, 71, 148,0.05); }
 .step-num { font-family: var(--sans); font-size: 10.5px; color: var(--text-3); }
 .focus-btn { margin-left: auto; }
 .cam-note { font-family: var(--sans); font-size: 11.5px; color: var(--text-3); line-height: 1.5; margin: 4px 0 0; grid-column: 1 / -1; }
@@ -1127,7 +1127,7 @@ async function saveLesson() {
 .preview-switch button { border: 0; border-radius: 4px; padding: 6px 9px; background: transparent; color: var(--text-3); font: 600 11px var(--sans); cursor: pointer; }
 .preview-switch button.active { background: var(--raised); color: var(--gold-light); }
 .preview-layout { display: flex; align-items: flex-start; gap: 24px; }
-.phone-frame { width: min(100%, 390px); flex: 0 0 390px; overflow: hidden; border: 0.5px solid #292825; border-radius: 10px; background: var(--bg); }
+.phone-frame { --bg: #0C0C0C; --surface: #111111; --raised: #181818; --text: #F2EDE4; --text-2: #A8A49C; --text-3: #5C5A55; --gold: #C4912C; --gold-light: #E8B44E; --line: #1A1A1A; color: var(--text); width: min(100%, 390px); flex: 0 0 390px; overflow: hidden; border: 0.5px solid #292825; border-radius: 10px; background: var(--bg); }
 .phone-stage { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg); }
 .preview-art { position: absolute; width: 100%; transform-origin: top left; line-height: 0; }
 .preview-art > img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; }
@@ -1139,7 +1139,7 @@ async function saveLesson() {
 .preview-measure { display: block; height: 2px; background: rgba(242,237,228,.15); overflow: hidden; }
 .preview-measure i { display: block; height: 100%; background: var(--gold); }
 .preview-topbar em { font: italic 12px var(--serif); text-align: right; }
-.app-marker { position: absolute; display: block; box-sizing: border-box; border: 1.5px solid rgba(196,145,44,.95); border-radius: 50%; background: rgba(196,145,44,.07); cursor: pointer; animation: ring-breathe 2.6s ease-in-out infinite alternate; }
+.app-marker { position: absolute; display: block; box-sizing: border-box; border: 1.5px solid rgba(38, 71, 148,.95); border-radius: 50%; background: rgba(38, 71, 148,.07); cursor: pointer; animation: ring-breathe 2.6s ease-in-out infinite alternate; }
 .app-marker::after { content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--gold); }
 .app-marker.selected { border-color: var(--gold-light); background: rgba(232,180,78,.14); }
 .app-marker.selected::after { background: var(--gold-light); }

@@ -357,7 +357,7 @@ function remove(index: number) {
 }
 .se-icon:hover:not(:disabled) { background: var(--raised); color: var(--text); }
 .se-icon:disabled { opacity: 0.3; cursor: default; }
-.se-icon.del:hover:not(:disabled) { color: #FF3B30; }
+.se-icon.del:hover:not(:disabled) { color: #B3261E; }
 .se-icon.sm { font-size: 11px; width: 18px; height: 18px; }
 
 .se-step-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }

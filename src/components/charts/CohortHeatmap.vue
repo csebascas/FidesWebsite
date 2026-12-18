@@ -4,14 +4,14 @@ defineProps<{ rows: { label: string; size: number; w: (number | null)[] }[]; hea
 function bg(v: number | null): string {
   if (v === null) return 'var(--raised)';
   const t = Math.max(0, Math.min(1, v / 100));
-  // interpolate #4a3b1e (low) → #E8B44E (high)
+  // interpolate #4a3b1e (low) → #264794 (high)
   const lerp = (a: number, b: number) => Math.round(a + (b - a) * t);
-  const r = lerp(0x4a, 0xe8), g = lerp(0x3b, 0xb4), b2 = lerp(0x1e, 0x4e);
+  const r = lerp(0xdc, 0x26), g = lerp(0xd8, 0x47), b2 = lerp(0xcc, 0x94);
   return `rgb(${r},${g},${b2})`;
 }
 // Legible text on the gold-scale: light on the dark (low) end, dark on the gold (high) end.
 function fg(v: number): string {
-  return v / 100 < 0.5 ? '#F2EDE4' : '#0C0C0C';
+  return v / 100 < 0.5 ? '#162246' : '#EFEAE1';
 }
 </script>
 <template>

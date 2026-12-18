@@ -43,22 +43,22 @@
         <div class="ns-tile">
           <span class="ns-l">Daily active</span>
           <span class="ns-n">{{ ns.dau ?? '—' }}</span>
-          <Sparkline v-if="dauSpark.length > 1" :points="dauSpark" color="#E8B44E" />
+          <Sparkline v-if="dauSpark.length > 1" :points="dauSpark" color="#264794" />
         </div>
         <div class="ns-tile">
           <span class="ns-l">Weekly active</span>
           <span class="ns-n">{{ ns.wau ?? '—' }}</span>
-          <Sparkline v-if="wauSpark.length > 1" :points="wauSpark" color="#A8A49C" />
+          <Sparkline v-if="wauSpark.length > 1" :points="wauSpark" color="#3A4468" />
         </div>
         <div class="ns-tile">
           <span class="ns-l">Monthly active</span>
           <span class="ns-n">{{ ns.mau ?? '—' }}</span>
-          <Sparkline v-if="mauSpark.length > 1" :points="mauSpark" color="#A8A49C" />
+          <Sparkline v-if="mauSpark.length > 1" :points="mauSpark" color="#3A4468" />
         </div>
         <div class="ns-tile">
           <span class="ns-l">Stickiness · DAU/MAU</span>
           <span class="ns-n gold">{{ ns.stickiness != null ? ns.stickiness + '%' : '—' }}</span>
-          <Sparkline v-if="stickinessSpark.length > 1" :points="stickinessSpark" color="#E8B44E" />
+          <Sparkline v-if="stickinessSpark.length > 1" :points="stickinessSpark" color="#264794" />
         </div>
       </template>
     </div>
@@ -70,8 +70,8 @@
       </div>
       <LineChart :series="dauMauSeries" :y-max="dauMauMax" :x-labels="dauMauXLabels" />
       <div class="legend">
-        <span><span class="dot" style="background:#E8B44E"></span>DAU</span>
-        <span><span class="dot" style="background:#C4912C"></span>MAU</span>
+        <span><span class="dot" style="background:#264794"></span>DAU</span>
+        <span><span class="dot" style="background:#264794"></span>MAU</span>
       </div>
     </div>
 
@@ -224,8 +224,8 @@ const mauSpark = computed(() => dauMau.value.map((d) => Number(d.mau ?? 0)))
 const stickinessSpark = computed(() => dauMau.value.map((d) => Number(d.stickiness ?? 0)))
 
 const dauMauSeries = computed(() => [
-  { name: 'MAU', color: '#C4912C', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.mau ?? 0) })) },
-  { name: 'DAU', color: '#E8B44E', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.dau ?? 0) })) },
+  { name: 'MAU', color: '#264794', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.mau ?? 0) })) },
+  { name: 'DAU', color: '#264794', points: dauMau.value.map((d, i) => ({ x: i, y: Number(d.dau ?? 0) })) },
 ])
 const dauMauMax = computed(() => Math.max(1, ...dauMau.value.map((d) => Number(d.mau ?? 0))))
 const dauMauXLabels = computed(() => {
@@ -357,7 +357,7 @@ onMounted(async () => {
 .hero-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hero-l { font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: var(--text-3); }
 .hero-n { font-family: var(--sans); font-size: 40px; font-weight: 700; letter-spacing: -1px; color: var(--text); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.hero-d { font-family: var(--sans); font-size: 11.5px; font-weight: 600; color: #7FB08A; margin-top: 2px; }
+.hero-d { font-family: var(--sans); font-size: 11.5px; font-weight: 600; color: #2F7A4B; margin-top: 2px; }
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
 .hero-side-n { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); font-variant-numeric: tabular-nums; }
 .hero-side-n.gold { color: var(--gold-light); }
@@ -376,7 +376,7 @@ onMounted(async () => {
 }
 
 .head { margin-bottom: 22px; }
-.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 600; margin: 0; }
+.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 440; margin: 0; }
 .date { font-family: var(--sans); font-size: 11px; color: var(--text-3); margin-top: 3px; }
 
 /* Stat strip — one surface, hairline column dividers */
@@ -390,7 +390,7 @@ onMounted(async () => {
 .stat {
   flex: 1;
   padding: 0 20px;
-  border-right: 0.5px solid #242424;
+  border-right: 0.5px solid #D3CFC3;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -400,7 +400,7 @@ onMounted(async () => {
 .stat .n { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
 .stat .n.gold { color: var(--gold-light); }
 .stat .l { font-family: var(--sans); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-3); }
-.stat .d { font-family: var(--sans); font-size: 10px; color: #7FB08A; }
+.stat .d { font-family: var(--sans); font-size: 10px; color: #2F7A4B; }
 
 .skeleton-number { width: 44px; height: 24px; background: var(--raised); border-radius: 4px; animation: pulse 1.5s ease-in-out infinite; }
 .skeleton-label { width: 62px; height: 9px; background: var(--raised); border-radius: 3px; animation: pulse 1.5s ease-in-out infinite; animation-delay: 0.1s; }
@@ -445,7 +445,7 @@ onMounted(async () => {
   font-size: 9px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.fava.gold { background: rgba(196, 145, 44, 0.08); color: var(--gold-light); }
+.fava.gold { background: rgba(38, 71, 148, 0.08); color: var(--gold-light); }
 .ftext { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ftext strong { color: var(--text); font-weight: 600; }
 .flink { color: var(--gold-light); text-decoration: none; }
@@ -457,7 +457,7 @@ onMounted(async () => {
 /* Content health */
 .health-ok {
   display: flex; align-items: center; gap: 8px;
-  font-family: var(--sans); font-size: 12px; color: #7FB08A; padding: 9px 2px;
+  font-family: var(--sans); font-size: 12px; color: #2F7A4B; padding: 9px 2px;
 }
 .warn {
   display: flex; align-items: center; gap: 10px; padding: 9px 2px;

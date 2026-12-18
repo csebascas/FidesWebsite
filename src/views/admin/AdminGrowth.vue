@@ -234,20 +234,20 @@ onMounted(async () => {
 
 <style scoped>
 .growth { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
 .note.small { padding: 8px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 
 .statstrip { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
 .stat { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
 .stat .n { font-family: var(--serif); font-size: 26px; color: var(--text); line-height: 1; }
 .stat .n.gold { color: var(--gold-light); }
-.stat .n.flame { color: #D4673A; }
-.stat .n.good { color: #34c759; }
+.stat .n.flame { color: #A8481F; }
+.stat .n.good { color: #2F7A4B; }
 .stat .n.mid { color: var(--gold-light); }
-.stat .n.bad { color: #D4673A; }
+.stat .n.bad { color: #A8481F; }
 .stat .l { font-family: var(--sans); font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .stat .d { font-family: var(--sans); font-size: 11px; color: var(--text-3); }
 
@@ -294,9 +294,9 @@ onMounted(async () => {
 .bench td.muted { color: var(--text-3); font-size: 12px; }
 .bnote { color: var(--text-3); font-size: 11px; }
 .vpill { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 100px; white-space: nowrap; }
-.vpill.good { color: #34c759; background: rgba(52,199,89,0.12); }
-.vpill.bad { color: #D4673A; background: rgba(212,103,58,0.14); }
-.vpill.mid { color: var(--gold-light); background: rgba(196,145,44,0.12); }
+.vpill.good { color: #2F7A4B; background: rgba(52,199,89,0.12); }
+.vpill.bad { color: #A8481F; background: rgba(212,103,58,0.14); }
+.vpill.mid { color: var(--gold-light); background: rgba(38, 71, 148,0.12); }
 
 @media (max-width: 640px) { .dash-grid { grid-template-columns: 1fr; } }
 </style>

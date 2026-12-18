@@ -965,7 +965,7 @@ onMounted(load)
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0 0 6px;
 }
 .subtitle {
@@ -1072,14 +1072,14 @@ onMounted(load)
 .form-error {
   font-family: var(--sans);
   font-size: 12px;
-  color: #ff6b5e;
+  color: #B3261E;
   margin-right: auto;
 }
 .create-btn {
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
-  color: #0c0c0c;
+  color: #EFEAE1;
   background: var(--gold);
   border: none;
   border-radius: 6px;
@@ -1189,7 +1189,7 @@ tr.paused {
   transition: all 0.15s;
 }
 .status-btn.on {
-  color: #34c759;
+  color: #2F7A4B;
   border-color: rgba(52, 199, 89, 0.4);
 }
 
@@ -1255,7 +1255,7 @@ tr.paused {
 .edit-ok {
   font-family: var(--sans);
   font-size: 12px;
-  color: #34c759;
+  color: #2F7A4B;
   margin-right: auto;
 }
 
@@ -1302,7 +1302,7 @@ tr.paused {
   margin-left: 6px;
 }
 .link-unlink:hover {
-  color: #ff6b5e;
+  color: #B3261E;
 }
 .link-edit {
   display: flex;
@@ -1327,7 +1327,7 @@ tr.paused {
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 600;
-  color: #0c0c0c;
+  color: #EFEAE1;
   background: var(--gold);
   border: none;
   border-radius: 4px;
@@ -1350,7 +1350,7 @@ tr.paused {
   display: block;
   font-family: var(--sans);
   font-size: 10.5px;
-  color: #ff6b5e;
+  color: #B3261E;
   margin-top: 3px;
 }
 .link-results {
@@ -1529,7 +1529,7 @@ tr.paused {
   padding: 2px 6px;
 }
 .tracker-del:hover {
-  color: #ff6b5e;
+  color: #B3261E;
 }
 .tracker-del:disabled {
   opacity: 0.4;
@@ -1580,7 +1580,7 @@ tr.row-open td {
 }
 .detail-row td {
   padding: 0 12px 14px;
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(22, 34, 70, 0.03);
 }
 .detail-note {
   font-family: var(--sans);
@@ -1651,7 +1651,7 @@ tr.row-open td {
 }
 .status-pill.trial {
   color: var(--gold-light);
-  background: rgba(196, 145, 44, 0.12);
+  background: rgba(38, 71, 148, 0.12);
 }
 /* ── "Where they are now" stacked bar ── */
 .data-table th.where { width: 180px; }
@@ -1664,10 +1664,10 @@ tr.row-open td {
   width: 170px;
 }
 .stack span { display: block; height: 100%; }
-.stack .sg { background: #5a93c4; }
+.stack .sg { background: #264794; }
 .stack .st { background: var(--gold); }
-.stack .sp { background: #34c759; }
-.stack .sw { background: #d4673a; opacity: 0.7; }
+.stack .sp { background: #2F7A4B; }
+.stack .sw { background: #A8481F; opacity: 0.7; }
 .legend {
   display: flex;
   gap: 16px;
@@ -1678,13 +1678,13 @@ tr.row-open td {
   flex-wrap: wrap;
 }
 .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-.legend .sg { background: #5a93c4; }
+.legend .sg { background: #264794; }
 .legend .st { background: var(--gold); }
-.legend .sp { background: #34c759; }
-.legend .sw { background: #d4673a; opacity: 0.7; }
+.legend .sp { background: #2F7A4B; }
+.legend .sw { background: #A8481F; opacity: 0.7; }
 
 .status-pill.paid {
-  color: #34c759;
+  color: #2F7A4B;
   background: rgba(52, 199, 89, 0.12);
 }
 .status-pill.on_grant {

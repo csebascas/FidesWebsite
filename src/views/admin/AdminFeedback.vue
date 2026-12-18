@@ -168,7 +168,7 @@ onMounted(async () => {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0 0 20px;
 }
 
@@ -255,10 +255,10 @@ onMounted(async () => {
   width: 26px; height: 26px; border-radius: 4px; display: inline-flex;
   align-items: center; justify-content: center; transition: all 0.15s;
 }
-.review-btn { color: #34C759; }
+.review-btn { color: #2F7A4B; }
 .review-btn:hover { background: rgba(52, 199, 89, 0.1); }
 .delete-btn { color: var(--text-3); }
-.delete-btn:hover { color: #FF3B30; background: rgba(255, 59, 48, 0.08); }
+.delete-btn:hover { color: #B3261E; background: rgba(255, 59, 48, 0.08); }
 tr.dismissed { opacity: 0.4; }
 
 .id-cell {

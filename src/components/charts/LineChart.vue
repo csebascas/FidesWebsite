@@ -30,16 +30,16 @@ const grid = [0.25, 0.5, 0.75, 1].map((f) => PAD_T + plotH * f);
         <stop offset="1" :stop-color="s.color" stop-opacity="0" />
       </linearGradient>
     </defs>
-    <line v-for="(gy, i) in grid" :key="i" x1="0" :x2="W" :y1="gy" :y2="gy" stroke="#1c1c1c" />
+    <line v-for="(gy, i) in grid" :key="i" x1="0" :x2="W" :y1="gy" :y2="gy" stroke="#DAD7CD" />
     <path v-if="series.length" :d="area(series[0])" :fill="`url(#fill-${series[0].name})`" />
     <path v-for="s in series" :key="s.name" :d="line(s)" fill="none" :stroke="s.color" stroke-width="1.8" />
     <circle v-for="s in series" :key="s.name + '-dot'"
       :cx="sx(s.points[s.points.length - 1]?.x ?? 0)" :cy="sy(s.points[s.points.length - 1]?.y ?? 0)"
       r="3" :fill="s.color" />
     <text v-for="(l, i) in (yLabels ?? [])" :key="'y' + i" x="16" :y="PAD_T + (plotH / ((yLabels!.length - 1) || 1)) * i + 4"
-      fill="#5C5A55" font-size="9">{{ l }}</text>
+      fill="#6B7290" font-size="9">{{ l }}</text>
     <text v-for="(l, i) in (xLabels ?? [])" :key="'x' + i" :x="PAD_L + ((W - PAD_L - 8) / ((xLabels!.length - 1) || 1)) * i"
-      :y="H - 6" fill="#5C5A55" font-size="9">{{ l }}</text>
+      :y="H - 6" fill="#6B7290" font-size="9">{{ l }}</text>
   </svg>
 </template>
 <style scoped>

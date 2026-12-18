@@ -252,7 +252,7 @@ function setJson(step: any, key: string, text: string) {
 .gf-item-num { font-size: 10px; font-weight: 700; color: var(--gold-light); }
 .gf-subfield { display: flex; flex-direction: column; gap: 3px; }
 .gf-sublabel { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
-.gf-json-err { font-size: 10px; color: #FF3B30; }
+.gf-json-err { font-size: 10px; color: #B3261E; }
 
 /* Base inputs — self-contained (StepEditor's se-* styles are scoped to it) */
 .se-input, .se-textarea, .se-select {
@@ -273,7 +273,7 @@ function setJson(step: any, key: string, text: string) {
   width: 22px; height: 22px; border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .se-icon:hover { background: var(--surface); color: var(--text); }
-.se-icon.del:hover { color: #FF3B30; }
+.se-icon.del:hover { color: #B3261E; }
 .se-icon.sm { font-size: 11px; width: 18px; height: 18px; }
 .se-add-item {
   font-family: var(--sans); font-size: 11px; color: var(--gold-light);

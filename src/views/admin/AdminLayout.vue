@@ -7,7 +7,7 @@
     </button>
 
     <aside class="sidebar" :class="{ open: sidebarOpen }">
-      <router-link to="/d/dashboard" class="wordmark">Fides<em>.</em></router-link>
+      <router-link to="/d/dashboard" class="wordmark"><i class="glyph" aria-hidden="true"></i>Fides</router-link>
 
       <nav class="sidebar-nav">
         <router-link v-for="item in NAV_TOP" :key="item.to" :to="item.to" class="nav-item" @click="closeSidebar">
@@ -66,6 +66,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { usePaperAdmin } from '../../lib/paperAdmin'
 import QuickSearch from '../../components/QuickSearch.vue'
 
 const STROKE = 'stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"'
@@ -106,6 +107,7 @@ const NAV_OPS = [
 ]
 
 const router = useRouter()
+usePaperAdmin()
 const userEmail = ref('')
 const sidebarOpen = ref(false)
 const searchOpen = ref(false)
@@ -171,16 +173,18 @@ onUnmounted(() => {
 .wordmark {
   font-family: var(--serif);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 440;
   color: var(--text);
   text-decoration: none;
   padding: 0 18px;
   margin-bottom: 20px;
 }
 
-.wordmark em {
-  font-style: normal;
-  color: var(--gold-light);
+.wordmark { display: flex; align-items: center; gap: 8px; font-weight: 420 !important; font-size: 20px !important; letter-spacing: -0.01em; }
+.wordmark .glyph {
+  display: block; width: 15px; height: 19px; flex: none; background: currentColor;
+  -webkit-mask: url('/brand/fides-mark.png') center / contain no-repeat;
+  mask: url('/brand/fides-mark.png') center / contain no-repeat;
 }
 
 .sidebar-nav {
@@ -275,7 +279,7 @@ onUnmounted(() => {
   width: 26px;
   height: 26px;
   border-radius: 13px;
-  background: rgba(196, 145, 44, 0.08);
+  background: rgba(38, 71, 148, 0.08);
   color: var(--gold-light);
   font-family: var(--sans);
   font-size: 11px;
@@ -362,7 +366,7 @@ onUnmounted(() => {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(22, 34, 70, 0.35);
     z-index: 99;
   }
 

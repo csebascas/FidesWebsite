@@ -291,20 +291,20 @@ onMounted(loadOffers)
 
 <style scoped>
 .offers { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; line-height: 1.5; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
 .note.small { padding: 8px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 .note code, .hint code { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; color: var(--text-2); }
 
 .statstrip { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
 .stat { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
 .stat .n { font-family: var(--serif); font-size: 26px; color: var(--text); line-height: 1; }
 .stat .n.gold { color: var(--gold-light); }
-.stat .n.good { color: #34c759; }
+.stat .n.good { color: #2F7A4B; }
 .stat .n.mid { color: var(--gold-light); }
-.stat .n.bad { color: #D4673A; }
+.stat .n.bad { color: #A8481F; }
 .stat .l { font-family: var(--sans); font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
 .stat .d { font-family: var(--sans); font-size: 11px; color: var(--text-3); }
 
@@ -320,15 +320,15 @@ onMounted(loadOffers)
 .tbl td.you { color: var(--text); font-weight: 600; }
 .tbl td.muted { color: var(--text-3); }
 .tbl td.cell { border-radius: 4px; }
-.tbl td.cell.good { background: rgba(52,199,89,0.18); color: #4ad168; }
-.tbl td.cell.mid { background: rgba(196,145,44,0.16); color: var(--gold-light); }
+.tbl td.cell.good { background: rgba(52,199,89,0.18); color: #2F7A4B; }
+.tbl td.cell.mid { background: rgba(38, 71, 148,0.16); color: var(--gold-light); }
 .tbl td.cell.bad { background: rgba(212,103,58,0.16); color: #e0805c; }
 .bnote { color: var(--text-3); font-size: 11px; }
 
 .cfg { display: flex; flex-direction: column; gap: 12px; max-width: 540px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
 .cfg-row { display: flex; align-items: center; gap: 12px; font-family: var(--sans); font-size: 14px; }
 .cfg-l { width: 120px; color: var(--text-2); }
-.cfg-in { width: 90px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; color: var(--text); font-family: var(--sans); font-size: 14px; }
+.cfg-in { width: 90px; background: rgba(22, 34, 70, 0.18); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; color: var(--text); font-family: var(--sans); font-size: 14px; }
 .cfg-d { color: var(--text-3); font-size: 12px; }
 .cfg-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .cfg-save { background: var(--gold); color: #1A1206; border: 0; border-radius: 6px; font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 9px 18px; cursor: pointer; }
@@ -336,5 +336,5 @@ onMounted(loadOffers)
 .cfg-msg { font-family: var(--sans); font-size: 13px; color: var(--text-3); }
 .manual-send { display: flex; flex-direction: column; gap: 10px; max-width: 540px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
 .manual-label { font-family: var(--sans); font-size: 14px; color: var(--text-2); }
-.manual-send textarea { resize: vertical; min-height: 74px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); border-radius: 6px; padding: 9px; color: var(--text); font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
+.manual-send textarea { resize: vertical; min-height: 74px; background: rgba(22, 34, 70, 0.18); border: 1px solid var(--line); border-radius: 6px; padding: 9px; color: var(--text); font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ points: number[]; color?: string }>();
 const W = 200, H = 34;
-const stroke = props.color ?? '#C4912C';
+const stroke = props.color ?? '#264794';
 function path(): string {
   const p = props.points;
   if (!p.length) return '';

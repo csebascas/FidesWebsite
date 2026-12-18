@@ -471,7 +471,7 @@ watch(contentType, () => {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0;
 }
 
@@ -624,7 +624,7 @@ watch(contentType, () => {
 
 .bool-toggle.yes {
   background: rgba(52, 199, 89, 0.15);
-  color: #34C759;
+  color: #2F7A4B;
 }
 .bool-toggle.yes:hover:not(:disabled) { background: rgba(52, 199, 89, 0.24); }
 
@@ -648,7 +648,7 @@ watch(contentType, () => {
 }
 
 .modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200;
+  position: fixed; inset: 0; background: rgba(22, 34, 70, 0.35); z-index: 200;
   display: flex; align-items: center; justify-content: center;
 }
 .modal {
@@ -673,7 +673,7 @@ watch(contentType, () => {
 .error-text {
   font-family: var(--sans);
   font-size: 13px;
-  color: var(--streak, #FF3B30);
+  color: var(--streak, #B3261E);
   margin-top: 12px;
   padding: 10px 14px;
   background: rgba(255, 59, 48, 0.08);

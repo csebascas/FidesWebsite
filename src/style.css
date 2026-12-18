@@ -67,3 +67,24 @@ img { display: block; max-width: 100%; }
 /* Route transitions */
 .fade-enter-active, .fade-leave-active { transition: opacity 0.15s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ── Admin: the paper look of the new joinfides.com ───────────────
+   AdminLayout and AdminLogin put .paper-admin on <html> while open. */
+html.paper-admin {
+  --bg: #E3E1D9;
+  --surface: #EDEBE4;
+  --raised: #DAD7CD;
+  --text: #162246;
+  --text-2: #3A4468;
+  --text-3: #6B7290;
+  --gold: #264794;
+  --gold-light: #264794;
+  --streak: #A8481F;
+  --line: rgba(22, 34, 70, 0.12);
+  --serif: 'Newsreader Variable', Georgia, serif;
+  --sans: 'DM Sans Variable', -apple-system, system-ui, sans-serif;
+  background: var(--bg);
+  color-scheme: light;
+}
+html.paper-admin body { background: var(--bg); color: var(--text); font-optical-sizing: auto; }
+html.paper-admin ::selection { background: rgba(38, 71, 148, 0.18); }

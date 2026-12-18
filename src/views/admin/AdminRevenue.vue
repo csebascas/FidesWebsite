@@ -384,7 +384,7 @@ onMounted(async () => {
 }
 
 .head { margin-bottom: 22px; }
-.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 600; margin: 0; }
+.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 440; margin: 0; }
 .date { font-family: var(--sans); font-size: 11px; color: var(--text-3); margin-top: 3px; }
 
 /* Stat strip — same treatment as the Dashboard */
@@ -398,7 +398,7 @@ onMounted(async () => {
 .stat {
   flex: 1;
   padding: 0 20px;
-  border-right: 0.5px solid #242424;
+  border-right: 0.5px solid #D3CFC3;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -408,7 +408,7 @@ onMounted(async () => {
 .stat .n { font-family: var(--sans); font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
 .stat .n.gold { color: var(--gold-light); }
 .stat .l { font-family: var(--sans); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-3); }
-.stat .d { font-family: var(--sans); font-size: 10px; color: #7FB08A; }
+.stat .d { font-family: var(--sans); font-size: 10px; color: #2F7A4B; }
 
 .skeleton-number { width: 44px; height: 24px; background: var(--raised); border-radius: 4px; animation: pulse 1.5s ease-in-out infinite; }
 .skeleton-label { width: 62px; height: 9px; background: var(--raised); border-radius: 3px; animation: pulse 1.5s ease-in-out infinite; animation-delay: 0.1s; }
@@ -488,7 +488,7 @@ onMounted(async () => {
   font-size: 9px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.fava.gold { background: rgba(196, 145, 44, 0.08); color: var(--gold-light); }
+.fava.gold { background: rgba(38, 71, 148, 0.08); color: var(--gold-light); }
 .fava.bad { background: rgba(212, 103, 58, 0.08); color: var(--streak); }
 .ftext { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ftext strong { color: var(--text); font-weight: 600; }

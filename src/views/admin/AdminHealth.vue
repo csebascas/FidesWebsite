@@ -110,7 +110,7 @@ async function runIntegrityCheck() {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0 0 24px;
 }
 
@@ -144,8 +144,8 @@ async function runIntegrityCheck() {
   flex-shrink: 0;
 }
 
-.dot.green { background: #34C759; }
-.dot.red { background: #FF3B30; }
+.dot.green { background: #2F7A4B; }
+.dot.red { background: #B3261E; }
 .dot.yellow { background: #FFCC00; }
 .dot.loading { background: var(--text-3); }
 .dot.neutral { background: var(--text-3); opacity: 0.5; }

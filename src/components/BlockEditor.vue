@@ -194,7 +194,7 @@ function remove(index: number) {
 }
 .be-icon-btn:hover:not(:disabled) { background: var(--raised); color: var(--text); }
 .be-icon-btn:disabled { opacity: 0.3; cursor: default; }
-.be-icon-btn.del:hover:not(:disabled) { color: #FF3B30; }
+.be-icon-btn.del:hover:not(:disabled) { color: #B3261E; }
 .be-icon-btn.sm { font-size: 12px; width: 20px; height: 20px; }
 
 .be-block-body { display: flex; flex-direction: column; gap: 4px; }
@@ -205,7 +205,7 @@ function remove(index: number) {
   padding: 8px 10px; outline: none; width: 100%; transition: border-color 0.15s;
 }
 .be-input:focus, .be-textarea:focus { border-color: var(--gold); }
-.be-input.heading { font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.be-input.heading { font-family: var(--serif); font-size: 16px; font-weight: 440; }
 .be-input.sm { font-size: 12px; padding: 6px 8px; }
 .be-input.flex { flex: 1; }
 .be-textarea { resize: vertical; line-height: 1.6; }

@@ -6,7 +6,10 @@ async function hogql(query: string): Promise<any[][] | null> {
   const key = process.env.POSTHOG_PERSONAL_KEY;
   const project = process.env.POSTHOG_PROJECT_ID;
   if (!key || !project || !/^\d+$/.test(project)) return null;
-  const host = (process.env.POSTHOG_API_HOST || 'https://us.posthog.com').replace(/\/$/, '');
+  // The app's ingest host (us.i.posthog.com) is not the query host (us.posthog.com).
+  const ingest = process.env.POSTHOG_HOST || '';
+  const derived = /eu\./.test(ingest) ? 'https://eu.posthog.com' : 'https://us.posthog.com';
+  const host = (process.env.POSTHOG_API_HOST || derived).replace(/\/$/, '');
   try {
     const r = await fetch(`${host}/api/projects/${project}/query/`, {
       method: 'POST',

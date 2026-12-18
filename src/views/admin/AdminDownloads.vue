@@ -419,7 +419,7 @@ onMounted(async () => {
 }
 
 .head { margin-bottom: 22px; }
-.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 600; margin: 0; }
+.page-title { font-family: var(--serif); font-size: 23px; color: var(--text); font-weight: 440; margin: 0; }
 
 /* Stat strip — one surface, no accent borders */
 .statstrip {
@@ -432,7 +432,7 @@ onMounted(async () => {
 .stat {
   flex: 1;
   padding: 0 20px;
-  border-right: 0.5px solid #242424;
+  border-right: 0.5px solid #D3CFC3;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -462,17 +462,17 @@ onMounted(async () => {
 .chart-bar-stack { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 18px; height: 134px; justify-content: flex-end; }
 .chart-bar { width: 100%; border-radius: 1.5px 1.5px 0 0; min-height: 0; transition: height 0.25s ease-out; }
 .bar-ios { background: var(--gold); }
-.bar-android { background: #5C5A55; }
+.bar-android { background: #6B7290; }
 .chart-label { font-family: var(--sans); font-size: 9px; color: var(--text-3); }
 .chart-legend { display: flex; gap: 16px; justify-content: center; margin-top: 10px; }
 .legend-item { font-family: var(--sans); font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
 .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
 .legend-ios { background: var(--gold); }
-.legend-android { background: #5C5A55; }
+.legend-android { background: #6B7290; }
 
 /* Invite funnel */
 .funnel { display: flex; background: var(--surface); border-radius: 10px; padding: 16px 0; }
-.fstep { flex: 1; padding: 0 14px; border-right: 0.5px solid #242424; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fstep { flex: 1; padding: 0 14px; border-right: 0.5px solid #D3CFC3; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .fstep:last-child { border-right: none; }
 .fstep .n { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
 .fstep .n.gold { color: var(--gold-light); }

@@ -81,10 +81,10 @@ onMounted(async () => {
 
 <style scoped>
 .bible-path { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 
 .statstrip { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
 .stat { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
@@ -105,7 +105,7 @@ onMounted(async () => {
 .plans tr.unused td { color: var(--text-3); }
 .plans td.muted { color: var(--text-3); font-size: 12px; }
 .pnote { color: var(--text-3); font-size: 11px; }
-.plans td.good { color: #34c759; font-weight: 600; }
+.plans td.good { color: #2F7A4B; font-weight: 600; }
 .plans td.mid { color: var(--gold-light); font-weight: 600; }
-.plans td.bad { color: #D4673A; font-weight: 600; }
+.plans td.bad { color: #A8481F; font-weight: 600; }
 </style>

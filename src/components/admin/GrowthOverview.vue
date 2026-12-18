@@ -153,7 +153,12 @@ const partners = computed(() => {
     p.balance += n0(m.balance_cents)
     byCode.set(m.partner_code, p)
   }
-  return [...byCode.values()].sort((a, b) => b.balance - a.balance)
+  const list = [...byCode.values()]
+  // Two partners can share a first name; show their code so the rows can be told apart.
+  const seen = new Map<string, number>()
+  for (const p of list) seen.set(p.name || p.code, (seen.get(p.name || p.code) ?? 0) + 1)
+  for (const p of list) if ((seen.get(p.name || p.code) ?? 0) > 1) p.name = `${p.name} · ${p.code}`
+  return list.sort((a, b) => b.balance - a.balance || b.signups - a.signups)
 })
 
 const steps = computed(() => {
@@ -172,11 +177,11 @@ const sparks = computed(() => {
   const pick = (k: string) => d.map((r) => n0(r[k]))
   const last = (k: string) => (d.length ? n0(d[d.length - 1][k]) : 0)
   return [
-    { label: 'Active people', points: pick('active'), today: last('active'), color: '#E8B44E' },
-    { label: 'Sessions', points: pick('sessions'), today: last('sessions'), color: '#A8A49C' },
-    { label: 'Installs', points: pick('installs'), today: last('installs'), color: '#A8A49C' },
-    { label: 'Lessons done', points: pick('lessons'), today: last('lessons'), color: '#A8A49C' },
-    { label: 'Finished onboarding', points: pick('onboarded'), today: last('onboarded'), color: '#C4912C' },
+    { label: 'Active people', points: pick('active'), today: last('active'), color: '#264794' },
+    { label: 'Sessions', points: pick('sessions'), today: last('sessions'), color: '#3A4468' },
+    { label: 'Installs', points: pick('installs'), today: last('installs'), color: '#3A4468' },
+    { label: 'Lessons done', points: pick('lessons'), today: last('lessons'), color: '#3A4468' },
+    { label: 'Finished onboarding', points: pick('onboarded'), today: last('onboarded'), color: '#264794' },
   ]
 })
 

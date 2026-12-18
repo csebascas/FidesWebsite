@@ -67,7 +67,7 @@ function fmtWeek(iso: string): string {
 }
 
 const curveSeries = computed(() => [
-  { name: 'ret', color: '#E8B44E', points: (curve.value || []).map((c) => ({ x: c.day, y: c.pct ?? 0 })) },
+  { name: 'ret', color: '#264794', points: (curve.value || []).map((c) => ({ x: c.day, y: c.pct ?? 0 })) },
 ])
 const curveXLabels = ['D0', 'D10', 'D20', 'D30']
 
@@ -108,10 +108,10 @@ onMounted(async () => {
 
 <style scoped>
 .retention { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 .note.small { padding: 8px 0; }
 
 .statstrip { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }

@@ -298,7 +298,7 @@ onMounted(async () => {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0 0 12px;
 }
 .row-count { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--text-3); }
@@ -324,7 +324,7 @@ onMounted(async () => {
 .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--text-2); }
 .data-table tr.clickable { cursor: pointer; transition: background 0.15s; }
 .data-table tr.clickable:hover { background: var(--raised); }
-.data-table tr.selected { background: rgba(200, 165, 90, 0.08); }
+.data-table tr.selected { background: rgba(38, 71, 148, 0.08); }
 .empty { text-align: center; color: var(--text-3); padding: 32px 12px; }
 .loading-text { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin-top: 16px; }
 .text-muted { color: var(--text-3); font-size: 12px; }
@@ -334,30 +334,30 @@ onMounted(async () => {
 .league-badge {
   font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; text-transform: capitalize;
 }
-.league-badge.bronze { background: rgba(142, 142, 147, 0.1); color: #8E8E93; }
+.league-badge.bronze { background: rgba(142, 142, 147, 0.1); color: #6B7290; }
 .league-badge.silver { background: rgba(174, 174, 178, 0.15); color: #AEAEB2; }
-.league-badge.gold { background: rgba(200, 165, 90, 0.15); color: var(--gold-light); }
+.league-badge.gold { background: rgba(38, 71, 148, 0.15); color: var(--gold-light); }
 .league-badge.platinum { background: rgba(0, 199, 190, 0.12); color: #00C7BE; }
-.league-badge.diamond { background: rgba(0, 122, 255, 0.12); color: #007AFF; }
+.league-badge.diamond { background: rgba(0, 122, 255, 0.12); color: #264794; }
 .tier-badge {
   font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; text-transform: capitalize;
 }
-.tier-badge.free { background: rgba(142, 142, 147, 0.1); color: #8E8E93; }
-.tier-badge.pro { background: rgba(200, 165, 90, 0.15); color: var(--gold-light); }
+.tier-badge.free { background: rgba(142, 142, 147, 0.1); color: #6B7290; }
+.tier-badge.pro { background: rgba(38, 71, 148, 0.15); color: var(--gold-light); }
 .bool-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
-.bool-badge.yes { background: rgba(52, 199, 89, 0.15); color: #34C759; }
+.bool-badge.yes { background: rgba(52, 199, 89, 0.15); color: #2F7A4B; }
 .bool-badge.no { background: rgba(142, 142, 147, 0.1); color: var(--text-3); }
 
 .delete-btn {
   font-size: 16px; color: var(--text-3); background: none; border: none; cursor: pointer;
   width: 24px; height: 24px; border-radius: 4px; transition: all 0.15s;
 }
-.delete-btn:hover { color: #FF3B30; background: rgba(255, 59, 48, 0.08); }
+.delete-btn:hover { color: #B3261E; background: rgba(255, 59, 48, 0.08); }
 
 /* Detail panel */
 .detail-panel {
   position: fixed; top: 0; right: 0; bottom: 0; width: 380px; background: var(--surface);
-  border-left: 1px solid var(--line); z-index: 150; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+  border-left: 1px solid var(--line); z-index: 150; overflow-y: auto; box-shadow: -4px 0 20px rgba(22, 34, 70, 0.18);
 }
 .detail-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -399,21 +399,21 @@ onMounted(async () => {
 .btn-save:hover { opacity: 0.9; }
 .btn-save:disabled { opacity: 0.5; }
 .save-msg { font-family: var(--sans); font-size: 12px; margin-left: 8px; }
-.save-msg.ok { color: #34C759; }
-.save-msg.err { color: #FF3B30; }
+.save-msg.ok { color: #2F7A4B; }
+.save-msg.err { color: #B3261E; }
 
 .detail-actions { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 .btn-danger {
   font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 10px 20px;
-  border-radius: 6px; border: none; background: #FF3B30; color: white; cursor: pointer;
+  border-radius: 6px; border: none; background: #B3261E; color: white; cursor: pointer;
 }
 .btn-danger:hover { opacity: 0.9; }
 .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Modal */
 .modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200;
+  position: fixed; inset: 0; background: rgba(22, 34, 70, 0.35); z-index: 200;
   display: flex; align-items: center; justify-content: center;
 }
 .modal {

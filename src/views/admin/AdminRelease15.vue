@@ -179,11 +179,11 @@ onMounted(async () => {
 
 <style scoped>
 .r15 { max-width: 900px; }
-.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 700; margin: 0 0 6px; }
+.page-title { font-family: var(--serif); font-size: 24px; color: var(--text); font-weight: 440; margin: 0 0 6px; }
 .subtitle { font-family: var(--sans); font-size: 13px; color: var(--text-3); margin: 0 0 22px; line-height: 1.5; }
 .note { font-family: var(--sans); font-size: 13px; color: var(--text-3); padding: 20px 0; }
 .note.small { padding: 8px 0; }
-.note.err { color: #ff6b5e; }
+.note.err { color: #B3261E; }
 .statstrip { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
 .stat { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
 .stat .n { font-family: var(--serif); font-size: 26px; color: var(--text); line-height: 1; }

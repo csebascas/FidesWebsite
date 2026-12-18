@@ -316,7 +316,7 @@ onMounted(async () => {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 0 0 6px;
 }
 .subtitle {
@@ -355,7 +355,7 @@ onMounted(async () => {
 .chip.live { border-color: rgba(52, 199, 89, 0.4); }
 .chip-month { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .chip-name { color: var(--text); }
-.chip-live { font-size: 10px; font-weight: 700; color: #34c759; }
+.chip-live { font-size: 10px; font-weight: 700; color: #2F7A4B; }
 .chip-active { font-size: 10px; color: var(--gold-light); }
 .chip.new { color: var(--gold-light); }
 
@@ -363,8 +363,8 @@ onMounted(async () => {
   font-family: var(--sans);
   font-size: 12.5px;
   color: var(--gold-light);
-  background: rgba(196, 145, 44, 0.1);
-  border: 0.5px solid rgba(196, 145, 44, 0.3);
+  background: rgba(38, 71, 148, 0.1);
+  border: 0.5px solid rgba(38, 71, 148, 0.3);
   border-radius: 8px;
   padding: 10px 12px;
   margin-bottom: 14px;
@@ -414,7 +414,7 @@ onMounted(async () => {
   color: var(--text-3);
   cursor: pointer;
 }
-.status-btn.on { color: #34c759; border-color: rgba(52, 199, 89, 0.4); }
+.status-btn.on { color: #2F7A4B; border-color: rgba(52, 199, 89, 0.4); }
 
 .portrait-prev-wrap { align-items: flex-start; justify-content: flex-end; }
 .portrait-prev {
@@ -424,18 +424,18 @@ onMounted(async () => {
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-.portrait-err { font-family: var(--sans); font-size: 11px; color: #ff6b5e; }
+.portrait-err { font-family: var(--sans); font-size: 11px; color: #B3261E; }
 
 .social-row { display: grid; grid-template-columns: 130px 1fr; gap: 8px; margin-bottom: 8px; }
 
 .foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 4px; }
-.err { font-family: var(--sans); font-size: 12px; color: #ff6b5e; margin-right: auto; }
-.ok { font-family: var(--sans); font-size: 12px; color: #34c759; margin-right: auto; }
+.err { font-family: var(--sans); font-size: 12px; color: #B3261E; margin-right: auto; }
+.ok { font-family: var(--sans); font-size: 12px; color: #2F7A4B; margin-right: auto; }
 .save-btn {
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
-  color: #0c0c0c;
+  color: #EFEAE1;
   background: var(--gold);
   border: none;
   border-radius: 6px;

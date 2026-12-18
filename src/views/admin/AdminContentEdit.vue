@@ -602,7 +602,7 @@ async function saveBody() {
   font-family: var(--serif);
   font-size: 24px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 440;
   margin: 12px 0 24px;
 }
 
@@ -711,6 +711,11 @@ async function saveBody() {
 /* ─── Phone Frame ─── */
 /* Preview — matched to lesson-slides-mockup-2.html (the app's real slide look) */
 .phone-frame {
+  /* The preview copies the app's own dark slides, so it keeps the app colors. */
+  --bg: #0C0C0C; --surface: #111111; --raised: #181818; --text: #F2EDE4; --text-2: #A8A49C;
+  --text-3: #5C5A55; --gold: #C4912C; --gold-light: #E8B44E; --line: #1A1A1A;
+  --serif: 'Playfair Display', Georgia, serif; --sans: 'DM Sans', -apple-system, system-ui, sans-serif;
+  color: var(--text);
   background: #0C0C0C;
   border: 1px solid #1c1c1c;
   border-radius: 36px;

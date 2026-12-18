@@ -104,7 +104,7 @@ input, select, textarea {
   width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit;
 }
-button { justify-self: start; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--gold-light); color: #0c0c0c; font: inherit; cursor: pointer; }
+button { justify-self: start; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--gold-light); color: #EFEAE1; font: inherit; cursor: pointer; }
 button:disabled, fieldset:disabled { opacity: .65; }
 p { margin: 10px 0 0; color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
 p:empty { display: none; }
