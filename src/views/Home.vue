@@ -12,6 +12,18 @@ import { halftoneMask } from '../lib/halftone'
 import { startFresco } from '../lib/frescoGL'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
+// Phones: the address bar showing and hiding should not re-measure the page
+ScrollTrigger.config({ ignoreMobileResize: true })
+
+// The loader plays once per page load (a reload plays it again); moving between
+// pages inside the site skips it. Everything after it waits for fonts, so the
+// split headlines are measured in the real typeface.
+let introPlayed = false
+const LOADER_MIN = 2.2 // seconds the wordmark stays before the frame opens
+const fontsReady = (cap: number) => Promise.race([
+  document.fonts?.ready ?? Promise.resolve(),
+  new Promise((r) => setTimeout(r, cap)),
+])
 
 const IOS = 'https://apps.apple.com/us/app/fides-catholic-faith/id6761725633'
 const ANDROID = 'https://play.google.com/store/apps/details?id=com.liaxo.fides'
@@ -69,6 +81,9 @@ const pillars = [
 ]
 
 const root = ref<HTMLElement>()
+const playIntro = !introPlayed
+introPlayed = true
+let loaderTl: gsap.core.Timeline | null = null
 const heroMedia = ref<HTMLElement>()
 const active = ref(0)
 const hoverImg = ref('')
@@ -106,7 +121,14 @@ onMounted(async () => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduce) el.classList.add('rm')
 
-  await refreshMasks()
+  // Wordmark comes in at once; the rest waits for fonts and the hero mask
+  const t0 = performance.now()
+  if (playIntro && !reduce) {
+    loaderTl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .fromTo('.loader .br', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, stagger: 0.04 })
+      .fromTo('.loader .word', { y: 0, yPercent: 110 }, { yPercent: 0, duration: 1 }, '<0.1')
+  }
+  await Promise.all([refreshMasks(), fontsReady(3000)])
   let t: number | undefined
   ro = new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(refreshMasks, 200) })
   if (heroMedia.value) ro.observe(heroMedia.value)
@@ -122,16 +144,14 @@ onMounted(async () => {
     const mm = gsap.matchMedia()
 
     // Intro: wordmark in brackets, the brackets open out to the fresco
-    const seen = sessionStorage.getItem('fides-intro') === '1'
-    sessionStorage.setItem('fides-intro', '1')
+    const seen = !playIntro
     const heroSplit = SplitText.create('.hero h1', { type: 'lines', mask: 'lines', linesClass: 'ln' })
     const fx = { reveal: 0, spark: 1 }
-    const intro = gsap.timeline({ defaults: { ease: 'expo.out' } })
+    const wait = seen ? 0 : Math.max(0, LOADER_MIN - (performance.now() - t0) / 1000)
+    const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: wait })
     if (!seen) {
       intro
-        .from('.loader .br', { scale: 0.6, opacity: 0, duration: 0.9, stagger: 0.04 })
-        .from('.loader .word', { yPercent: 110, duration: 1 }, '<0.1')
-        .to('.loader .word', { yPercent: -110, duration: 0.7, ease: 'expo.in' }, '+=0.35')
+        .to('.loader .word', { yPercent: -110, duration: 0.7, ease: 'expo.in' })
         .add(() => {
           const r = heroMedia.value!.getBoundingClientRect()
           const box = document.querySelector('.loader .frame') as HTMLElement
@@ -143,7 +163,6 @@ onMounted(async () => {
         .fromTo(fx, { reveal: 0 }, { reveal: 1, duration: 1.6, ease: 'expo.inOut' }, '<')
         .to('.loader', { autoAlpha: 0, duration: 0.4 }, '-=0.3')
     } else {
-      gsap.set('.loader', { autoAlpha: 0 })
       intro.fromTo('.hero .dom', { clipPath: 'inset(8% 8% 8% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.out' })
         .fromTo(fx, { reveal: 0.25 }, { reveal: 1, duration: 1.6, ease: 'expo.out' }, 0)
     }
@@ -151,6 +170,7 @@ onMounted(async () => {
       .from(heroSplit.lines, { yPercent: 105, duration: 1.1, stagger: 0.08 }, seen ? 0.1 : '-=0.9')
       .from('.hero .rv', { y: 18, opacity: 0, duration: 0.9, stagger: 0.07 }, '<0.2')
       .from('.nav', { y: -20, opacity: 0, duration: 0.8 }, '<')
+      .add(() => heroSplit.revert())
 
     // Hero: from the two hands out to the whole panel, blue to full colour
     const zoom = document.querySelector('.hero .zoom') as HTMLElement
@@ -211,12 +231,16 @@ onMounted(async () => {
     const cardEls = gsap.utils.toArray<HTMLElement>('.gap .card')
     const colourEls = cardEls.map((c) => c.querySelector('.colour') as HTMLElement)
     gsap.set(lineEls.slice(1), { opacity: 0, y: 24 })
-    const gapTl = gsap.timeline({ scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true } })
+    // Each line holds long enough to read; the Pew figure holds longest
+    const HOLD = [1.7, 1.2, 1.1]
+    const gapTl = gsap.timeline({ scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+    let at = 0
     lineEls.forEach((l, i) => {
-      if (i > 0) gapTl.to(l, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' }, i - 0.1)
-      if (i < lineEls.length - 1) gapTl.to(l, { opacity: 0, y: -24, duration: 0.18, ease: 'power2.in' }, i + 0.78)
+      if (i > 0) { gapTl.to(l, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' }, at); at += 0.25 }
+      at += HOLD[i] ?? 1.1
+      if (i < lineEls.length - 1) { gapTl.to(l, { opacity: 0, y: -24, duration: 0.2, ease: 'power2.in' }, at); at += 0.3 }
     })
-    gapTl.to({}, { duration: 0.4 })
+    gapTl.to({}, { duration: 0.3 }, at)
     cardEls.forEach((c, i) => {
       gsap.fromTo(c, { y: '0vh' }, {
         y: `${i % 2 ? -330 : -300}vh`, ease: 'none',
@@ -243,8 +267,10 @@ onMounted(async () => {
 
     // Headlines: masked line rvs
     gsap.utils.toArray<HTMLElement>('.split').forEach((h) => {
+      // Split only for the reveal, then put the plain text back so a late font
+      // swap or a rotated phone can't leave lines sitting off
       const s = SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'ln' })
-      gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%' } })
+      gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%', once: true }, onComplete: () => s.revert() })
     })
     gsap.utils.toArray<HTMLElement>('.pillar').forEach((p) => {
       gsap.from(p, { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 92%' } })
@@ -270,6 +296,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  loaderTl?.kill()
   stopGL?.()
   stopGL = null
   gsap.ticker.remove(tick)
@@ -295,7 +322,7 @@ function go(e: Event, id: string) {
     <a class="skip" href="#main">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
 
-    <div class="loader" aria-hidden="true">
+    <div v-if="playIntro" class="loader" aria-hidden="true">
       <div class="frame">
         <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
         <span class="word-mask"><span class="word">Fides</span></span>
@@ -477,7 +504,9 @@ em { font-style: italic; color: var(--lapis); }
 .bl { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px; }
 .brr { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px; }
 .word-mask { overflow: hidden; display: block; }
-.word { display: block; font-family: var(--serif); font-size: 48px; font-weight: 360; letter-spacing: -0.02em; }
+.word { display: block; font-family: var(--serif); font-size: 48px; font-weight: 360; letter-spacing: -0.02em; transform: translateY(110%); }
+.br { opacity: 0; transform: scale(0.6); }
+.rm .br { opacity: 1; transform: none; }
 
 /* Nav */
 .nav {
@@ -536,7 +565,7 @@ em { font-style: italic; color: var(--lapis); }
 .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
 
 /* The gap */
-.gap { height: 360vh; position: relative; }
+.gap { height: 520vh; position: relative; }
 .gap .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .cards { position: absolute; left: 0; right: 0; top: 100vh; height: 0; }
 .card { position: absolute; will-change: transform; }
@@ -605,7 +634,7 @@ em { font-style: italic; color: var(--lapis); }
   .ctas { margin-top: 20px; }
   .ctas .pill { height: 48px; padding: 0 20px; }
   .hint, .link { display: none; }
-  .gap { height: 320vh; }
+  .gap { height: 470vh; }
   .cards .card:nth-child(odd) { left: 3% !important; width: 30vw !important; }
   .cards .card:nth-child(even) { left: auto !important; right: 3%; width: 32vw !important; }
   .lines::before { content: ''; position: absolute; inset: 20% -10%; background: radial-gradient(closest-side, var(--paper) 60%, rgba(227,225,217,0)); }
