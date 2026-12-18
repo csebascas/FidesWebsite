@@ -42,20 +42,29 @@ const W: Record<string, number[]> = {
   'sibyl-face': [480, 760],
   sibyl: [700, 1420],
   ceiling: [1000, 1600],
+  lamentation: [700, 1400],
+  annunciation: [700, 1400],
+  calling: [900, 1800],
+  prodigal: [700, 1400],
 }
 const set = (name: string, ext: string, duo = false) =>
   W[name].map((w) => `/art/${name}${duo ? '-duo' : ''}-${w}.${ext} ${w}w`).join(', ')
 const fallback = (name: string, duo = false) => `/art/${name}${duo ? '-duo' : ''}-${W[name][W[name].length - 1]}.webp`
 const screen = (n: string, ext: string) => `/screens/${n}-520.${ext} 520w, /screens/${n}-1040.${ext} 1040w`
 
+// Sistine details mixed with Giotto, Fra Angelico, Caravaggio and Rembrandt
 const cards = [
   { img: 'sibyl-face', ar: 1, x: 4, w: 14, y: 8 },
-  { img: 'god-face', ar: 600 / 460, x: 80, w: 16, y: 40 },
-  { img: 'adam-face', ar: 600 / 520, x: 6, w: 13, y: 82 },
-  { img: 'sun-god', ar: 720 / 600, x: 81, w: 14, y: 118 },
-  { img: 'angels', ar: 820 / 700, x: 3, w: 15, y: 158 },
-  { img: 'sun-wide', ar: 2100 / 1520, x: 79, w: 17, y: 196 },
-  { img: 'sibyl', ar: 1420 / 1880, x: 7, w: 11, y: 232 },
+  { img: 'god-face', ar: 600 / 460, x: 80, w: 16, y: 42 },
+  { img: 'lamentation', ar: 2150 / 1208, x: 3, w: 18, y: 76 },
+  { img: 'adam-face', ar: 600 / 520, x: 82, w: 13, y: 110 },
+  { img: 'calling', ar: 2611 / 1185, x: 3, w: 20, y: 144 },
+  { img: 'sun-god', ar: 720 / 600, x: 81, w: 14, y: 180 },
+  { img: 'annunciation', ar: 1843 / 1161, x: 5, w: 16, y: 214 },
+  { img: 'angels', ar: 820 / 700, x: 80, w: 15, y: 248 },
+  { img: 'prodigal', ar: 1690 / 1904, x: 6, w: 12, y: 282 },
+  { img: 'sun-wide', ar: 2100 / 1520, x: 78, w: 17, y: 318 },
+  { img: 'sibyl', ar: 1420 / 1880, x: 7, w: 11, y: 352 },
 ]
 const lines = [
   { text: 'In 2019, Pew Research found that 69% of U.S. Catholics believe the bread and wine at Mass are only symbols.', note: 'Pew Research Center, 2019' },
@@ -243,7 +252,7 @@ onMounted(async () => {
     gapTl.to({}, { duration: 0.3 }, at)
     cardEls.forEach((c, i) => {
       gsap.fromTo(c, { y: '0vh' }, {
-        y: `${i % 2 ? -330 : -300}vh`, ease: 'none',
+        y: `${i % 2 ? -430 : -400}vh`, ease: 'none',
         scrollTrigger: { trigger: '.gap', start: 'top top', end: 'bottom bottom', scrub: true },
       })
     })
@@ -572,7 +581,11 @@ em { font-style: italic; color: var(--lapis); }
 .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .colour { opacity: 0; }
 .lines { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 24px; pointer-events: none; }
-.line { grid-area: 1 / 1; max-width: 760px; text-align: center; }
+.line { grid-area: 1 / 1; max-width: 760px; text-align: center; position: relative; isolation: isolate; }
+/* Soft paper glow behind each line, centred on its own text, so paintings drifting past never cut into the words */
+.line::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(100% + 120px); height: calc(100% + 140px); transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--paper) 62%, rgba(227, 225, 217, 0)); pointer-events: none; }
+.rm .line::before { display: none; }
 .line p { font-family: var(--serif); font-weight: 340; font-size: clamp(30px, 3.9vw, 60px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance;
 }
 .line small { display: block; margin-top: 22px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
@@ -637,7 +650,6 @@ em { font-style: italic; color: var(--lapis); }
   .gap { height: 470vh; }
   .cards .card:nth-child(odd) { left: 3% !important; width: 30vw !important; }
   .cards .card:nth-child(even) { left: auto !important; right: 3%; width: 32vw !important; }
-  .lines::before { content: ''; position: absolute; inset: 20% -10%; background: radial-gradient(closest-side, var(--paper) 60%, rgba(227,225,217,0)); }
   .lines { place-items: start center; padding-top: 30svh; }
   .line { position: relative; }
   .how { padding-top: 14vh; }

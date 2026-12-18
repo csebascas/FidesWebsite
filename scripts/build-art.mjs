@@ -21,6 +21,16 @@ const SOURCES = {
   sun: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Michelangelo_-_Creation_of_Sun_Moon_and_Planets.jpg', // 4253x2590
   delphic: 'https://upload.wikimedia.org/wikipedia/commons/b/b0/Michelangelo_-_Delphic_Sibyl.jpg', // 2659x3991
   ceiling: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Sistine_Chapel_ceiling%2C_Creation_of_Adam.jpg', // 6720x4480
+  // Wider range of artists and centuries. The originals are huge, so these use
+  // Wikimedia's standard 3840px thumbnails (one of its allowed widths).
+  // Giotto, Lamentation (The Mourning of Christ), c. 1305, fresco, Scrovegni Chapel, Padua
+  giotto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Giotto_-_Scrovegni_-_-36-_-_Lamentation_%28The_Mourning_of_Christ%29_adj.jpg/3840px-Giotto_-_Scrovegni_-_-36-_-_Lamentation_%28The_Mourning_of_Christ%29_adj.jpg', // 3840x3552
+  // Fra Angelico, The Annunciation, c. 1425-1426, tempera on panel, Museo del Prado, Madrid (main panel)
+  angelico: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/La_Anunciaci%C3%B3n%2C_by_Fra_Angelico%2C_from_Prado_in_Google_Earth_-_main_panel.jpg/3840px-La_Anunciaci%C3%B3n%2C_by_Fra_Angelico%2C_from_Prado_in_Google_Earth_-_main_panel.jpg', // 3840x3054
+  // Caravaggio, The Calling of Saint Matthew, 1599-1600, oil on canvas, Contarelli Chapel, San Luigi dei Francesi, Rome
+  caravaggio: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Caravaggio%2C_Michelangelo_Merisi_da_-_The_Calling_of_Saint_Matthew_-_1599-1600_%28hi_res%29.jpg/3840px-Caravaggio%2C_Michelangelo_Merisi_da_-_The_Calling_of_Saint_Matthew_-_1599-1600_%28hi_res%29.jpg', // 3840x3592
+  // Rembrandt, The Return of the Prodigal Son, c. 1668, oil on canvas, Hermitage Museum, Saint Petersburg
+  rembrandt: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg/3840px-Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg', // 3840x5011
 }
 
 // Crops in source pixels: [left, top, width, height]. widths = output widths.
@@ -40,6 +50,14 @@ export const CROPS = {
   'sibyl-face':   { src: 'delphic', box: [1020, 1140, 760, 760],     widths: [480, 760], duo: true },
   'sibyl':        { src: 'delphic', box: [600, 1140, 1420, 1880],    widths: [700, 1420], duo: true },
   'ceiling':      { src: 'ceiling', box: null,                       widths: [1000, 1600], duo: false },
+  // Mary holding Christ
+  'lamentation':  { src: 'giotto',     box: [499, 2131, 2150, 1208],  widths: [700, 1400], duo: true },
+  // Gabriel and Mary
+  'annunciation': { src: 'angelico',   box: [1728, 825, 1843, 1161],  widths: [700, 1400], duo: true },
+  // Christ pointing at Matthew, in the light from the window
+  'calling':      { src: 'caravaggio', box: [960, 1078, 2611, 1185],  widths: [900, 1800], duo: true },
+  // The father's hands on his son's back
+  'prodigal':     { src: 'rembrandt',  box: [307, 1403, 1690, 1904],  widths: [700, 1400], duo: true },
 }
 
 // Duotone ramp: ink navy -> lapis -> warm paper (from the App Store set).
@@ -97,6 +115,7 @@ async function main() {
   for (const [name, c] of Object.entries(CROPS)) {
     const file = files[c.src]
     if (!file) continue
+    try {
     const key = createHash('sha1').update(JSON.stringify(c) + JSON.stringify(RAMP) + 'v3').digest('hex').slice(0, 8)
     // Built files live in the cache (kept between Vercel builds) and are copied to public/art.
     const done = join(CACHE, 'out', name + '.' + key)
@@ -123,6 +142,10 @@ async function main() {
     renameSync(tmp, done)
     cpSync(done, OUT, { recursive: true })
     console.log('[art] built', name)
+    } catch (e) {
+      console.warn('[art] could not build', name, String(e))
+      delete manifest[name]
+    }
   }
 
   // Contact sheet for checking crops on a preview: /art/index.html
