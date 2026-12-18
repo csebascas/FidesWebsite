@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><title>Fides mockup B, The fresco</title><style>
+body{--bg:#F1EBDF;--text:#1F1B16;--sub:#5E574D;--muted:#8A8276;--line:rgba(31,27,22,.12)}
+.btn{background:#1F1B16;color:#F1EBDF}.btn.ghost{background:transparent;color:#1F1B16}
+.pin{height:240vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:48px;padding:90px 48px 40px;max-width:1320px;margin:0 auto}
+.copy{display:grid;gap:22px}
+.wall{position:relative;aspect-ratio:3524/1599;border-radius:6px;overflow:hidden;background:#E4DACA;box-shadow:0 30px 60px -30px rgba(60,40,20,.35)}
+.wall img{width:100%;height:100%;object-fit:cover}
+.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}
+.tiles i{background:#E6DCCB;transition:opacity .9s ease;border:0}
+.tiles i.on{opacity:0}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media (max-width:860px){.stage{grid-template-columns:1fr;padding:84px 22px 24px;gap:28px;align-content:center}.copy{order:2}}
+</style></head><body>
+<nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
+<section class="pin" id="pin"><div class="stage">
+ <div class="copy"><p class="eyebrow">Fides</p><h1 style="font-size:clamp(36px,4.6vw,66px)">Learn your Catholic faith, five minutes a day.</h1><p class="sub">200+ lessons across 7 pillars, grounded in Scripture, the Catechism, and the Church Fathers.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
+ <div><div class="wall"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg" alt="Michelangelo's Creation of Adam"><div class="tiles" id="tiles"></div></div>
+ <p class="note">Fresco is painted onto wet plaster, one patch at a time. Scroll to fill it in.</p></div>
+</div></section>
+<section class="section"><p class="eyebrow">Seven pillars</p><h2 style="margin-top:14px;max-width:16ch">Every lesson grounded in Scripture, the Catechism, and the Fathers.</h2><div class="pillars"><div><b>Foundations</b></div><div><b>Apologetics</b></div><div><b>Church History</b></div><div><b>Scripture</b></div><div><b>Science &amp; Faith</b></div><div><b>Moral Theology</b></div><div><b>Sacramental Life</b></div></div></section>
+<section class="section" style="text-align:center"><h2>Your faith deserves more than Sunday.</h2><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
+<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Art: Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer>
+<div class="tag">Mockup B &middot; The fresco<a href="/mockups/">all</a></div>
+<script>function prog(el){const r=el.getBoundingClientRect();const d=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(d||1)))}const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;</script><script>
+const pin=document.getElementById('pin'),T=document.getElementById('tiles');
+const order=[5,1,6,2,4,0,7,3];const tiles=[];for(let i=0;i<8;i++){const e=document.createElement('i');T.appendChild(e);tiles.push(e)}
+function f(){const p=RM?1:prog(pin);const n=Math.round(p/0.85*8);order.forEach((idx,k)=>tiles[idx].classList.toggle('on',k<n))}
+addEventListener('scroll',f,{passive:true});f();
+</script></body></html>

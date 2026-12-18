@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/mockups/m.css"><title>Fides mockup C, Looking up</title><style>
+.pin{height:300vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.art{position:absolute;inset:0;background:url("https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg") center/cover no-repeat;transform-origin:var(--fx) 46%;will-change:transform}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,rgba(14,13,11,.55) 75%),linear-gradient(transparent 55%,var(--bg))}
+.copy{position:absolute;left:28px;right:28px;bottom:9vh;display:grid;gap:18px;justify-items:center;text-align:center}
+.copy h1{font-size:clamp(34px,5.2vw,70px);max-width:18ch;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.copy .sub{color:#D8D1C4}
+.cap{position:absolute;top:84px;left:0;right:0;text-align:center;transition:opacity .5s}
+</style></head><body style="--fx:48%">
+<nav class="nav"><a class="brand" href="/">Fides</a><a class="btn sm" href="/download">Get the app</a></nav>
+<section class="pin" id="pin"><div class="stage">
+ <div class="art" id="art"></div><div class="shade"></div>
+ <p class="cap eyebrow" id="cap">The Sistine Chapel ceiling, Vatican City</p>
+ <div class="copy" id="copy"><h1>Learn your Catholic faith, five minutes a day.</h1><p class="sub">200+ lessons across 7 pillars, grounded in Scripture, the Catechism, and the Church Fathers.</p><div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></div>
+</div></section>
+<section class="section"><p class="eyebrow">Seven pillars</p><h2 style="margin-top:14px;max-width:16ch">Every lesson grounded in Scripture, the Catechism, and the Fathers.</h2><div class="pillars"><div><b>Foundations</b></div><div><b>Apologetics</b></div><div><b>Church History</b></div><div><b>Scripture</b></div><div><b>Science &amp; Faith</b></div><div><b>Moral Theology</b></div><div><b>Sacramental Life</b></div></div></section>
+<section class="section" style="text-align:center"><h2>Your faith deserves more than Sunday.</h2><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn" href="https://apps.apple.com/us/app/fides-catholic-faith/id6761725633">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.liaxo.fides">Google Play</a></div></section>
+<footer class="foot"><span>Fides &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; support@joinfides.com</span><span>Art: Michelangelo, <i>The Creation of Adam</i>, Sistine Chapel ceiling, 1508&ndash;1512. Public domain.</span></footer>
+<div class="tag">Mockup C &middot; Looking up<a href="/mockups/">all</a></div>
+<script>function prog(el){const r=el.getBoundingClientRect();const d=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/(d||1)))}const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;</script><script>
+const pin=document.getElementById('pin'),A=document.getElementById('art'),C=document.getElementById('copy'),K=document.getElementById('cap');
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function f(){const p=RM?1:prog(pin);const t=ease(Math.min(1,p/0.8));const s=3.6-2.6*t;A.style.transform='scale('+s+') translateY('+(t*-2)+'%)';
+const c=Math.max(0,(p-0.5)/0.35);C.style.opacity=RM?1:Math.min(1,c);C.style.transform='translateY('+(1-Math.min(1,c))*24+'px)';K.style.opacity=RM?1:Math.min(1,Math.max(0,(p-.6)/.3))}
+addEventListener('scroll',f,{passive:true});f();
+</script></body></html>
