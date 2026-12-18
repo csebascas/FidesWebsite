@@ -20,8 +20,8 @@ export const TABLE_MAP: Record<string, string> = {
  * Use for: reading users, creating/updating/deleting content, reading feedback.
  */
 export async function adminRpc(body: {
-  action: 'select' | 'insert' | 'update' | 'delete'
-  table: string
+  action: 'select' | 'insert' | 'update' | 'delete' | 'create_partner_link'
+  table?: string
   data?: any
   id?: string
   match?: Record<string, any>

@@ -42,6 +42,7 @@ const ALLOWED_TABLES = [
   'partner_referral_users', 'partner_of_month', 'partner_monthly_content',
   'paintings', 'painting_regions',
   'app_config',
+  'partner_deals',
 ];
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -83,6 +84,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await writeAudit(supabase, session.email, action, 'placement_notification_campaigns', id, { audience, count });
     }
     return res.status(200).json({ count, offerKey: `push_${id}` });
+  }
+
+  if (action === 'create_partner_link') {
+    const code = typeof match?.code === 'string' ? match.code.trim().toUpperCase() : '';
+    if (!/^[0-9A-Z]{2,32}$/.test(code)) return res.status(400).json({ error: 'A partner code is required.' });
+    const supabase = getAdminClient();
+    await writeAudit(supabase, session.email, action, 'partner_page_links', { code }, {});
+    const { data: token, error } = await supabase.rpc('admin_create_partner_link', { p_code: code });
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json({ data: { token } });
   }
 
   if (!action || (action !== 'send_offer' && !table)) {

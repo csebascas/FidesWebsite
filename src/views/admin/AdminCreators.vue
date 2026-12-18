@@ -185,6 +185,40 @@
             <!-- Expanded detail: linked user + referred list + monthly tracker -->
             <tr v-if="expanded === row.code" class="detail-row">
               <td colspan="9">
+                <!-- Deal and private partner page -->
+                <div class="deal-box">
+                  <span class="dl-label">Deal</span>
+                  <div v-if="(dealsByCode[row.code] || []).length" class="deal-list">
+                    <div v-for="d in dealsByCode[row.code]" :key="d.id" class="deal-line">
+                      {{ dealSummary(d) }}<span v-if="d.notes" class="deal-notes"> · {{ d.notes }}</span>
+                    </div>
+                  </div>
+                  <div v-else class="detail-note">No deal yet.</div>
+                  <div class="deal-form">
+                    <select v-model="dealForm.deal_type">
+                      <option value="upfront_plus_share">Upfront + share</option>
+                      <option value="share_only">Share only</option>
+                      <option value="upfront_only">Upfront only</option>
+                      <option value="per_install">Per install</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                    <label>Upfront $ <input v-model="dealForm.upfront" inputmode="decimal" placeholder="20" /></label>
+                    <label>Share % <input v-model="dealForm.pct" inputmode="decimal" placeholder="20" /></label>
+                    <label>Months <input v-model="dealForm.months" inputmode="numeric" placeholder="1" /></label>
+                    <label v-if="dealForm.deal_type === 'per_install'">Per install $ <input v-model="dealForm.perInstall" inputmode="decimal" placeholder="1" /></label>
+                    <input v-model="dealForm.notes" class="deal-notes-input" placeholder="Notes, e.g. $20 per post + 20% of first payment" />
+                    <button class="create-btn" :disabled="dealSaving" @click="saveDeal(row.code)">{{ dealSaving ? 'Saving…' : 'Add deal' }}</button>
+                  </div>
+                  <span class="form-error" v-if="dealError">{{ dealError }}</span>
+                  <div class="deal-link">
+                    <button class="copy-btn" :disabled="pageLinkBusy" @click="makePageLink(row.code)">Make private partner page link</button>
+                    <template v-if="pageLinks[row.code]">
+                      <code class="code page-link">{{ pageLinks[row.code] }}</code>
+                      <button class="copy-btn" @click="copyText(pageLinks[row.code])">Copy</button>
+                      <span class="detail-note">Shown once. Send this to the partner. Making a new one keeps the old one working.</span>
+                    </template>
+                  </div>
+                </div>
                 <!-- Linked user -->
                 <div class="detail-link">
                   <span class="dl-label">Linked creator account</span>
@@ -549,11 +583,81 @@ const expanded = ref<string | null>(null)
 const usersByCode = ref<Record<string, any[]>>({})
 const usersLoading = ref<string | null>(null)
 
+const dealsByCode = ref<Record<string, any[]>>({})
+const dealForm = reactive({ deal_type: 'upfront_plus_share', upfront: '', pct: '', months: '', perInstall: '', notes: '' })
+const dealSaving = ref(false)
+const dealError = ref('')
+const pageLinks = ref<Record<string, string>>({})
+const pageLinkBusy = ref(false)
+
+function dealSummary(d: any) {
+  const parts: string[] = []
+  if (d.upfront_cents) parts.push(`$${(d.upfront_cents / 100).toFixed(2).replace(/\.00$/, '')} upfront`)
+  if (Number(d.revenue_share_pct)) parts.push(`${Number(d.revenue_share_pct)}% of payments` + (d.share_months ? ` for ${d.share_months} month${d.share_months === 1 ? '' : 's'}` : ''))
+  if (d.per_install_cents) parts.push(`$${(d.per_install_cents / 100).toFixed(2)} per install`)
+  return (parts.join(' + ') || d.deal_type) + ` (from ${d.starts_on})`
+}
+
+async function loadDeals(code: string) {
+  const { data } = await adminRpc({ action: 'select', table: 'partner_deals', match: { partner_code: code }, order: { column: 'created_at', ascending: false } })
+  dealsByCode.value[code] = (data as any[]) || []
+}
+
+function toCents(v: string) {
+  if (!v.trim()) return 0
+  const n = Number(v.replace(/[$,]/g, ''))
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN
+}
+
+async function saveDeal(code: string) {
+  dealError.value = ''
+  const upfront = toCents(dealForm.upfront)
+  const perInstall = toCents(dealForm.perInstall)
+  const pct = dealForm.pct.trim() ? Number(dealForm.pct) : 0
+  const months = dealForm.months.trim() ? parseInt(dealForm.months, 10) : null
+  if (Number.isNaN(upfront) || Number.isNaN(perInstall)) { dealError.value = 'Dollar amounts must be numbers.'; return }
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) { dealError.value = 'Share % must be 0 to 100.'; return }
+  if (months !== null && (!Number.isFinite(months) || months < 1 || months > 120)) { dealError.value = 'Months must be 1 to 120, or blank for as long as the deal runs.'; return }
+  dealSaving.value = true
+  const { error } = await adminRpc({
+    action: 'insert',
+    table: 'partner_deals',
+    data: {
+      partner_code: code,
+      deal_type: dealForm.deal_type,
+      upfront_cents: upfront,
+      revenue_share_pct: pct,
+      share_months: months,
+      per_install_cents: perInstall,
+      notes: dealForm.notes.trim() || null,
+    },
+  })
+  dealSaving.value = false
+  if (error) { dealError.value = error; return }
+  Object.assign(dealForm, { deal_type: 'upfront_plus_share', upfront: '', pct: '', months: '', perInstall: '', notes: '' })
+  await loadDeals(code)
+}
+
+async function makePageLink(code: string) {
+  pageLinkBusy.value = true
+  const { data, error } = await adminRpc({ action: 'create_partner_link', match: { code } })
+  pageLinkBusy.value = false
+  if (error) { dealError.value = error; return }
+  const token = (data as any)?.token
+  if (token) pageLinks.value[code] = `https://joinfides.com/partner/${token}`
+}
+
+async function copyText(text: string) {
+  try { await navigator.clipboard.writeText(text) } catch { /* clipboard unavailable */ }
+}
+
 async function toggleExpand(code: string) {
   // Collapse the inline edit panel if it's open — expand replaces it.
   editingCode.value = null
   if (expanded.value === code) { expanded.value = null; return }
   expanded.value = code
+  dealError.value = ''
+  loadDeals(code)
   if (!usersByCode.value[code]) {
     usersLoading.value = code
     const { data } = await adminRpc({
@@ -1600,4 +1704,14 @@ tr.row-open td {
     grid-template-columns: 1fr;
   }
 }
+.deal-box { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.deal-line { font-size: 13px; color: var(--text); }
+.deal-notes { opacity: 0.7; }
+.deal-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.deal-form label { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: 0.8; }
+.deal-form input, .deal-form select { width: 72px; }
+.deal-form select { width: auto; }
+.deal-form .deal-notes-input { width: 260px; }
+.deal-link { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page-link { word-break: break-all; }
 </style>
