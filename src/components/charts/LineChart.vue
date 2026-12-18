@@ -39,7 +39,8 @@ const grid = [0.25, 0.5, 0.75, 1].map((f) => PAD_T + plotH * f);
     <text v-for="(l, i) in (yLabels ?? [])" :key="'y' + i" x="16" :y="PAD_T + (plotH / ((yLabels!.length - 1) || 1)) * i + 4"
       fill="#6B7290" font-size="9">{{ l }}</text>
     <text v-for="(l, i) in (xLabels ?? [])" :key="'x' + i" :x="PAD_L + ((W - PAD_L - 8) / ((xLabels!.length - 1) || 1)) * i"
-      :y="H - 6" fill="#6B7290" font-size="9">{{ l }}</text>
+      :y="H - 6" fill="#6B7290" font-size="9"
+      :text-anchor="i > 0 && i === xLabels!.length - 1 ? 'end' : 'start'">{{ l }}</text>
   </svg>
 </template>
 <style scoped>
