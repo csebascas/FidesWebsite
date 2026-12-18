@@ -34,7 +34,7 @@ const N=12,seeds=[[.62,.25],[.36,.48],[.78,.55],[.18,.3],[.5,.72],[.9,.25],[.06,
 let last=0,ready=false;im.onload=()=>{ready=true;size();draw(last)};
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d}
 addEventListener('resize',()=>{size();draw(last)});
-function blob(cx,cy,rad,k){ctx.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=Math.PI/14){const w=1+.18*Math.sin(a*3+k)+.1*Math.sin(a*5+k*2);ctx.lineTo(cx+Math.cos(a)*rad*w,cy+Math.sin(a)*rad*w*.8)}ctx.closePath()}
+function blob(cx,cy,rad,k){let first=true;for(let a=0;a<=Math.PI*2+.01;a+=Math.PI/16){const w=1+.18*Math.sin(a*3+k)+.1*Math.sin(a*5+k*2);const x=cx+Math.cos(a)*rad*w,y=cy+Math.sin(a)*rad*w*.8;if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y)}ctx.closePath()}
 function draw(p){last=p;if(!ready)return;const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();
  const per=.86/N;let done=0;seeds.forEach(([x,y],i)=>{const t=eo(seg(p,i*per,i*per+per*1.6));if(t>0){blob(x*W,y*H,t*W*.26,i*1.7);if(t>.98)done++}});
  ctx.clip();ctx.drawImage(im,0,0,W,H);ctx.restore();

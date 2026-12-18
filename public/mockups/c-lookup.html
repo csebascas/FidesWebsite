@@ -2,10 +2,10 @@
 body{--bg:#140E0A;--surface:#1E1610;--text:#F5E7D4;--sub:#C9B49C;--muted:#86725E;--accent:#E39C78;--line:rgba(245,231,212,.13);--btn:#F5E7D4;--btnText:#140E0A}
 .pin{height:380vh;position:relative}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
-.art{position:absolute;inset:-4%;background:url("https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg") 37.6% 45%/cover no-repeat;transform-origin:41% 46%;will-change:transform,filter}
+.art{position:absolute;inset:-4%;background:url("https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg") 37.6% 45%/cover no-repeat;transform-origin:37.6% 45%;will-change:transform,filter}
 .shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,transparent 30%,rgba(20,14,10,.7) 100%),linear-gradient(transparent 50%,rgba(20,14,10,.92))}
-.warm{position:absolute;inset:0;background:radial-gradient(40% 30% at 41% 46%,rgba(255,190,140,.35),transparent 70%);mix-blend-mode:soft-light;pointer-events:none}
-.pre{position:absolute;left:0;right:0;top:40%;text-align:center;padding:0 24px;font-family:var(--serif);font-style:italic;font-size:clamp(24px,3.4vw,44px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.warm{position:absolute;inset:0;background:radial-gradient(40% 30% at 50% 46%,rgba(255,190,140,.35),transparent 70%);mix-blend-mode:soft-light;pointer-events:none}
+.pre{position:absolute;left:0;right:0;top:68%;text-align:center;padding:0 24px;font-family:var(--serif);font-style:italic;font-size:clamp(24px,3.4vw,44px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .copy{position:absolute;left:24px;right:24px;bottom:8svh;display:grid;gap:18px;justify-items:center;text-align:center}
 .copy h1{font-size:clamp(38px,6vw,84px);max-width:15ch;text-shadow:0 4px 40px rgba(0,0,0,.55)}
 .copy .sub{color:#E3D2BD}.copy .ctas{justify-content:center}
@@ -34,7 +34,7 @@ const A=document.getElementById('art'),Wm=document.getElementById('warm'),P=docu
 const ws=splitWords(document.getElementById('h'));
 F.forEach(f=>{f.style.left=f.dataset.x+'%';f.style.top=f.dataset.y+'%'});
 pinned(document.getElementById('pin'),p=>{
- const t=eio(seg(p,.08,.78)),s=4.2-3.2*t;A.style.transform=`scale(${s}) translate3d(0,${-t*1.5}%,0)`;A.style.filter=`saturate(${.85+.25*t}) brightness(${.92+.08*t})`;
+ const t=eio(seg(p,.08,.78)),s=3.3-2.3*t;A.style.transform=`translate3d(${(1-t)*12.4}vw,${-t*1.5}%,0) scale(${s})`;A.style.filter=`saturate(${.85+.25*t}) brightness(${.92+.08*t})`;
  Wm.style.opacity=1-t*.7;
  P.style.opacity=1-seg(p,.12,.3);P.style.transform=`translateY(${-seg(p,.12,.3)*30}px)`;
  F.forEach(f=>{const k=+f.dataset.s,o=seg(p,.3,.5)*(1-seg(p,.72,.86));f.style.opacity=o;f.style.transform=`translate3d(0,${(.5-p)*120*k}px,0)`});

@@ -2,15 +2,14 @@
 body{--bg:#0A1222;--surface:#101B31;--text:#F2E9D8;--sub:#AEB4C2;--muted:#69718A;--accent:#E0AC4A;--line:rgba(242,233,216,.13);--btn:#E0AC4A;--btnText:#1A1206}
 .pin{height:340vh;position:relative}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#13244A 0%,#0A1222 60%)}
-.band{position:absolute;left:0;right:0;top:15svh;height:50svh}
+.band{position:absolute;left:0;right:0;top:15svh;height:50svh;will-change:transform;transform-origin:50% 0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 .half{position:absolute;inset:0;overflow:hidden;will-change:transform}
 .half.l{clip-path:inset(0 50% 0 0)}.half.r{clip-path:inset(0 0 0 50%)}
 .half img{position:absolute;max-width:none}
-.band::after{content:"";position:absolute;inset:-2px;background:linear-gradient(#0A1222,transparent 22%,transparent 78%,#0A1222),linear-gradient(90deg,#0A1222,transparent 12%,transparent 88%,#0A1222);pointer-events:none}
 .glow{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.85),rgba(224,172,74,.25) 35%,transparent 68%);mix-blend-mode:screen;opacity:0;transform:scale(.3);z-index:2;pointer-events:none}
 .pre{position:absolute;left:0;right:0;top:calc(15svh + 50svh + 4svh);text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(22px,3vw,34px);color:var(--sub);padding:0 24px}
-.copy{position:absolute;left:24px;right:24px;bottom:7svh;display:grid;gap:18px;justify-items:center;text-align:center}
-.copy h1{font-size:clamp(38px,5.6vw,76px);max-width:15ch}
+.copy{position:absolute;left:24px;right:24px;bottom:5svh;display:grid;gap:18px;justify-items:center;text-align:center}
+.copy h1{font-size:clamp(34px,4.4vw,62px);max-width:20ch}
 .copy .sub,.copy .ctas{opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
 .copy.on .sub,.copy.on .ctas{opacity:1;transform:none}
 .copy .ctas{justify-content:center}
@@ -41,6 +40,7 @@ pinned(document.getElementById('pin'),p=>{
  L.style.transform=`translate3d(${-gap}vw,${(1-t)*3}%,0) scale(${sc})`;R.style.transform=`translate3d(${gap}vw,${-(1-t)*3}%,0) scale(${sc})`;
  const g=seg(p,.5,.72);G.style.opacity=(g*(1-seg(p,.9,1)*.4)).toFixed(3);G.style.transform=`scale(${.3+.9*eo(g)})`;
  P.style.opacity=1-seg(p,.42,.58);P.style.transform=`translateY(${-seg(p,.42,.58)*20}px)`;
+ const up=eio(seg(p,.58,.84));band.style.transform=`translate3d(0,${-9*up}vh,0) scale(${1-.16*up})`;
  showWords(ws,seg(p,.6,.82));C.classList.toggle('on',p>.84);Hn.style.opacity=1-seg(p,0,.06);
 });
 </script></body></html>
