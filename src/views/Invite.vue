@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+import PaperShell from '../components/PaperShell.vue'
 
 // ── Store links (same constants as Download.vue) ──────────────────────────
 const IOS_URL = 'https://apps.apple.com/us/app/fides-catholic-faith/id6761725633'
@@ -93,12 +94,23 @@ function downloadAndStashCode() {
       }
     }, 1500)
   } else {
-    // Desktop: show both options visually
+    // Desktop: open the store's web page.
+    window.location.href = IOS_URL
   }
 }
 
-function downloadIOS() { platform.value = 'ios'; downloadAndStashCode() }
-function downloadAndroid() { platform.value = 'android'; downloadAndStashCode() }
+function downloadIOS() { platform.value = detectPlatform() === 'unknown' ? 'unknown' : 'ios'; downloadAndStashCode() }
+function downloadAndroid() {
+  if (detectPlatform() === 'unknown') {
+    // Desktop: intent:// only works on Android, so open the Play web page.
+    try { localStorage.setItem('fides_invite_code', code.value) } catch { /* no-op */ }
+    void copyCodeToClipboard()
+    window.location.href = ANDROID_FALLBACK
+    return
+  }
+  platform.value = 'android'
+  downloadAndStashCode()
+}
 
 const headline = computed(() => {
   if (notFound.value) return 'Invite link not found'
@@ -108,7 +120,7 @@ const headline = computed(() => {
 
 const sub = computed(() => {
   if (notFound.value) return 'The link may be expired or mistyped.'
-  return 'The Catholic learning app. Daily theology, prayer, and faith formation in 5 minutes a day.'
+  return 'Short daily lessons on the Catholic faith, built on Scripture and the Catechism.'
 })
 
 const rewardLine = computed(() => {
@@ -124,171 +136,57 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="invite-page">
-    <div class="invite-card">
-      <h1 class="wordmark">Fides</h1>
-
-      <template v-if="loading">
-        <div class="spinner" />
-      </template>
-
+  <PaperShell :cta="false">
+    <section class="inv">
+      <div v-if="loading" class="bar" role="status" aria-label="Loading"><span /></div>
       <template v-else>
-        <div v-if="!notFound && inviterAvatar" class="avatar">
-          <img :src="inviterAvatar" alt="" />
+        <div v-if="!notFound" class="who">
+          <img v-if="inviterAvatar" :src="inviterAvatar" alt="" />
+          <span v-else>{{ (inviterName?.charAt(0) ?? 'F').toUpperCase() }}</span>
         </div>
-        <div v-else-if="!notFound" class="avatar avatar--initial">
-          <span>{{ (inviterName?.charAt(0) ?? 'F').toUpperCase() }}</span>
-        </div>
-
-        <h2 class="headline">{{ headline }}</h2>
+        <h1>{{ headline }}</h1>
         <p class="sub">{{ sub }}</p>
-
         <div v-if="!notFound" class="buttons">
-          <button class="dl-btn dl-btn--ios" @click="downloadIOS">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-            Download for iOS
+          <button type="button" class="btn btn--ink" @click="downloadIOS">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" /></svg>
+            <span><small>Download on the</small>App Store</span>
           </button>
-          <button class="dl-btn dl-btn--android" @click="downloadAndroid">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 2.236l1.442-1.442a.552.552 0 00-.78-.78L16.6 1.6a6.42 6.42 0 00-4.6-1.6 6.42 6.42 0 00-4.6 1.6L5.815.014a.552.552 0 00-.78.78L6.477 2.236A6.36 6.36 0 004 7h16a6.36 6.36 0 00-2.477-4.764zM9 5a1 1 0 110-2 1 1 0 010 2zm6 0a1 1 0 110-2 1 1 0 010 2zM4 8v10a1 1 0 001 1h1v3.5a1.5 1.5 0 003 0V19h6v3.5a1.5 1.5 0 003 0V19h1a1 1 0 001-1V8H4zm-3 0a1.5 1.5 0 00-1.5 1.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 001 8zm22 0a1.5 1.5 0 00-1.5 1.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 0023 8z"/></svg>
-            Download for Android
+          <button type="button" class="btn btn--line" @click="downloadAndroid">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8a1 1 0 0 0-.6.9v18.6a1 1 0 0 0 .6.9l10.2-10.2L3.6 1.8zm11.6 8.8L5.6.9l11.8 6.8-2.2 2.9zm0 2.8l2.2 2.9L5.6 23.1l9.6-9.7zm4.3-4.5 2.9 1.7a1.3 1.3 0 0 1 0 2.2l-2.9 1.7-2.5-2.8 2.5-2.8z" /></svg>
+            <span><small>Get it on</small>Google Play</span>
           </button>
         </div>
-
-        <div v-if="!notFound" class="reward-card">
-          <div class="reward-eyebrow">REFERRAL REWARD</div>
-          <p class="reward-line">{{ rewardLine }}</p>
-        </div>
+        <p v-if="rewardLine" class="reward">{{ rewardLine }}</p>
+        <RouterLink v-if="notFound" to="/" class="home">Go to the Fides home page</RouterLink>
       </template>
-    </div>
-  </div>
+    </section>
+  </PaperShell>
 </template>
 
 <style scoped>
-.invite-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: var(--bg);
+.inv { max-width: 620px; margin: 0 auto; padding: clamp(48px, 10vw, 120px) 24px 96px; text-align: center; }
+.who { width: 76px; height: 76px; margin: 0 auto 28px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--ink); color: var(--cream); font-family: var(--serif); font-size: 32px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--hair); }
+.who img { width: 100%; height: 100%; object-fit: cover; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 6vw, 60px); line-height: 1.02; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.sub { font-size: 18px; line-height: 1.5; color: var(--ink-2); margin: 20px auto 0; max-width: 440px; text-wrap: pretty; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font: inherit;
+  padding: 12px 22px 12px 18px; border-radius: 999px; min-width: 196px; border: 1px solid transparent;
+  font-size: 17px; font-weight: 500; line-height: 1.1; text-align: left;
+  transition: background-color .2s, color .2s, transform .2s;
 }
-
-.invite-card {
-  text-align: center;
-  max-width: 420px;
-  width: 100%;
-}
-
-.wordmark {
-  font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--gold);
-  margin-bottom: 28px;
-  letter-spacing: -0.5px;
-}
-
-.avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  margin: 0 auto 18px;
-  overflow: hidden;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
-.avatar--initial span {
-  font-family: var(--serif);
-  font-size: 28px;
-  color: var(--gold);
-}
-
-.headline {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 26px;
-  line-height: 1.2;
-  color: var(--text);
-  margin: 0 0 10px;
-  letter-spacing: -0.3px;
-}
-
-.sub {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-2);
-  margin: 0 0 28px;
-}
-
-.spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--line);
-  border-top-color: var(--gold);
-  border-radius: 50%;
-  margin: 40px auto;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.dl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
-  padding: 14px 28px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-.dl-btn:hover { opacity: 0.88; }
-.dl-btn--ios {
-  background: var(--gold);
-  color: var(--bg);
-}
-.dl-btn--android {
-  background: var(--raised);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-
-.reward-card {
-  margin-top: 18px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
-}
-.reward-eyebrow {
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: 10px;
-  letter-spacing: 1.8px;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-.reward-line {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-2);
-  margin: 0;
-}
+.btn small { display: block; font-size: 11px; font-weight: 400; opacity: .72; margin-bottom: 2px; }
+.btn--ink { background: var(--ink); color: var(--cream); }
+.btn--ink:hover { background: var(--lapis); }
+.btn--line { background: transparent; border-color: var(--ink); color: var(--ink); }
+.btn--line:hover { background: var(--ink); color: var(--cream); }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, .home:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
+.reward { margin: 30px auto 0; max-width: 420px; padding: 16px 20px; border: 1px solid var(--hair); border-radius: 14px; font-size: 15px; line-height: 1.5; color: var(--ink-2); background: rgba(239, 234, 225, 0.55); }
+.home { display: inline-block; margin-top: 28px; color: var(--lapis); text-underline-offset: 3px; }
+.bar { margin: 80px auto; width: 180px; height: 2px; background: var(--hair); overflow: hidden; border-radius: 2px; }
+.bar span { display: block; height: 100%; width: 40%; background: var(--lapis); animation: slide 1.1s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .bar span { animation: none; } }
 </style>

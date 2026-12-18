@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import PaperShell from '../components/PaperShell.vue'
 </script>
 
 <template>
-  <nav>
-    <RouterLink to="/" class="nav-wordmark">Fides</RouterLink>
-    <RouterLink to="/" class="nav-back">Back</RouterLink>
-  </nav>
-
+  <PaperShell>
   <article class="legal">
     <h1>Privacy Policy</h1>
     <p class="updated">Last updated: July 25, 2026</p>
@@ -211,110 +207,20 @@ import { RouterLink } from 'vue-router'
       <a href="mailto:support@joinfides.com">support@joinfides.com</a>.
     </p>
   </article>
-
-  <footer>
-    <div class="footer-inner">
-      <span class="footer-copy">Fides &copy; 2026</span>
-      <div class="footer-links">
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/privacy">Privacy</RouterLink>
-        <RouterLink to="/terms">Terms</RouterLink>
-      </div>
-    </div>
-  </footer>
+  </PaperShell>
 </template>
 
 <style scoped>
-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 40px;
-  height: 56px;
-  background: rgba(12,12,12,0.8);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 0.5px solid var(--line);
-}
-.nav-wordmark {
-  font-family: var(--serif);
-  font-size: 20px;
-  font-weight: 700;
-}
-.nav-back {
-  font-size: 13px;
-  color: var(--text-3);
-  transition: color 0.2s;
-}
-.nav-back:hover { color: var(--text-2); }
-
-.legal {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 120px 24px 80px;
-}
-.legal h1 {
-  font-family: var(--serif);
-  font-size: 28px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.updated {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-bottom: 40px;
-}
-.legal h2 {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  margin-top: 36px;
-  margin-bottom: 12px;
-}
-.legal p {
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin-bottom: 14px;
-}
-.legal ul {
-  padding-left: 18px;
-  margin-bottom: 14px;
-}
-.legal li {
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin-bottom: 4px;
-}
-.legal a {
-  color: var(--gold-light);
-}
-.legal a:hover { text-decoration: underline; }
-.legal strong { color: var(--text); }
-
-footer {
-  border-top: 0.5px solid var(--line);
-  padding: 36px 40px;
-}
-.footer-inner {
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.footer-copy { font-size: 12px; color: var(--text-3); }
-.footer-links { display: flex; gap: 24px; }
-.footer-links a { font-size: 12px; color: var(--text-3); transition: color 0.2s; }
-.footer-links a:hover { color: var(--text-2); }
-
-@media (max-width: 600px) {
-  nav { padding: 0 20px; }
-  footer { padding: 28px 20px; }
-  .footer-inner { flex-direction: column; gap: 12px; }
-}
+.legal { max-width: 680px; margin: 0 auto; padding: clamp(40px, 8vw, 88px) 24px 96px; }
+.legal h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 14px; }
+.updated { font-size: 13px; color: var(--ink-2); margin: 0 0 48px; padding-bottom: 28px; border-bottom: 1px solid var(--hair); }
+.legal h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 52px 0 14px; scroll-margin-top: 90px; }
+.legal p, .legal li { font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+.legal p { margin: 0 0 16px; }
+.legal ul { margin: 0 0 16px; padding-left: 20px; }
+.legal li { margin-bottom: 6px; }
+.legal li::marker { color: var(--lapis); }
+.legal strong { color: var(--ink); font-weight: 600; }
+.legal a { color: var(--lapis); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.legal a:hover { color: var(--ink); }
 </style>

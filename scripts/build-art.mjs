@@ -27,7 +27,7 @@ const SOURCES = {
 // duo = also write a lapis duotone version.
 export const CROPS = {
   'bay':          { src: 'adam',    box: null,                       widths: [1200, 2000, 3000, 4256], duo: true },
-  'hands':        { src: 'adam',    box: [1180, 1060, 1080, 520],    widths: [800, 1080] },
+  'hands':        { src: 'adam',    box: [1180, 1060, 1080, 520],    widths: [800, 1080], duo: true },
   // Native-res detail of the hands for the WebGL hero (src/lib/frescoGL.ts, DETAIL box)
   'hands-hi':     { src: 'adam',    box: [800, 650, 1800, 1300],     widths: [1800], q: 90 },
   'adam-face':    { src: 'adam',    box: [470, 1060, 600, 520],      widths: [400, 600], duo: true },

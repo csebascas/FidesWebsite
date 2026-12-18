@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import PaperShell from '../components/PaperShell.vue'
+
+const art = '/art/'
 
 // iOS: https:// link on iOS Safari auto-opens the native App Store app
 const IOS_URL = 'https://apps.apple.com/us/app/fides-catholic-faith/id6761725633'
@@ -74,6 +77,8 @@ function redirect(platform: 'ios' | 'android' | 'unknown') {
   if (platform === 'ios' || platform === 'android') {
     trackClick(platform)
     openStore(platform)
+    // If the store didn't open (in-app browsers can block it), show the buttons.
+    window.setTimeout(() => { redirecting.value = false }, 2500)
   } else {
     // Desktop/unknown — don't track, just show platform picker
     redirecting.value = false
@@ -87,120 +92,88 @@ onMounted(() => {
 
 function manualDownload(platform: 'ios' | 'android') {
   tracked = false // allow tracking for manual selection after fallback
+  if (detected.value === 'unknown') {
+    // Desktop: open the store's web page (intent:// only works on Android).
+    trackClick(platform)
+    window.location.href = platform === 'ios' ? IOS_URL : ANDROID_FALLBACK
+    return
+  }
   redirect(platform)
 }
 </script>
 
 <template>
-  <div class="download-page">
-    <div class="download-card">
-      <h1 class="wordmark">Fides</h1>
-
-      <template v-if="redirecting">
-        <p class="status">Redirecting to your app store...</p>
-        <div class="spinner"></div>
-      </template>
-
-      <template v-else>
-        <p class="status">Choose your platform</p>
-        <div class="buttons">
-          <button class="dl-btn dl-btn--ios" @click="manualDownload('ios')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-            Download for iOS
-          </button>
-          <button class="dl-btn dl-btn--android" @click="manualDownload('android')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 2.236l1.442-1.442a.552.552 0 00-.78-.78L16.6 1.6a6.42 6.42 0 00-4.6-1.6 6.42 6.42 0 00-4.6 1.6L5.815.014a.552.552 0 00-.78.78L6.477 2.236A6.36 6.36 0 004 7h16a6.36 6.36 0 00-2.477-4.764zM9 5a1 1 0 110-2 1 1 0 010 2zm6 0a1 1 0 110-2 1 1 0 010 2zM4 8v10a1 1 0 001 1h1v3.5a1.5 1.5 0 003 0V19h6v3.5a1.5 1.5 0 003 0V19h1a1 1 0 001-1V8H4zm-3 0a1.5 1.5 0 00-1.5 1.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 001 8zm22 0a1.5 1.5 0 00-1.5 1.5v7a1.5 1.5 0 003 0v-7A1.5 1.5 0 0023 8z"/></svg>
-            Download for Android
-          </button>
-        </div>
-      </template>
-
-      <p class="footer-text">Free to download. No credit card required.</p>
-    </div>
-  </div>
+  <PaperShell :cta="false">
+    <section class="dl">
+      <div class="dl-copy">
+        <p class="label">Fides for iPhone and Android</p>
+        <h1>Know what you believe, <em>and why.</em></h1>
+        <template v-if="redirecting">
+          <p class="sub" role="status">Opening your app store…</p>
+          <div class="bar" aria-hidden="true"><span /></div>
+        </template>
+        <template v-else>
+          <p class="sub">Free to download.</p>
+          <div class="buttons">
+            <a :href="IOS_URL" class="btn btn--ink" @click.prevent="manualDownload('ios')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" /></svg>
+              <span><small>Download on the</small>App Store</span>
+            </a>
+            <a :href="ANDROID_FALLBACK" class="btn btn--line" @click.prevent="manualDownload('android')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8a1 1 0 0 0-.6.9v18.6a1 1 0 0 0 .6.9l10.2-10.2L3.6 1.8zm11.6 8.8L5.6.9l11.8 6.8-2.2 2.9zm0 2.8l2.2 2.9L5.6 23.1l9.6-9.7zm4.3-4.5 2.9 1.7a1.3 1.3 0 0 1 0 2.2l-2.9 1.7-2.5-2.8 2.5-2.8z" /></svg>
+              <span><small>Get it on</small>Google Play</span>
+            </a>
+          </div>
+          <p v-if="detected === 'unknown'" class="small">On your phone, joinfides.com/download opens the right store.</p>
+        </template>
+      </div>
+      <figure class="dl-art" aria-hidden="true">
+        <img :src="art + 'hands-duo-1080.webp'" :srcset="`${art}hands-duo-800.webp 800w, ${art}hands-duo-1080.webp 1080w`" sizes="(min-width: 900px) 46vw, 92vw" alt="" decoding="async" />
+        <img class="colour" :src="art + 'hands-1080.webp'" :srcset="`${art}hands-800.webp 800w, ${art}hands-1080.webp 1080w`" sizes="(min-width: 900px) 46vw, 92vw" alt="" decoding="async" />
+      </figure>
+    </section>
+  </PaperShell>
 </template>
 
 <style scoped>
-.download-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: var(--bg);
+.dl {
+  max-width: 1180px; margin: 0 auto;
+  min-height: calc(100dvh - 160px);
+  display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 6vw, 88px); align-items: center;
+  padding: clamp(24px, 5vw, 64px) clamp(20px, 4vw, 48px) 72px;
 }
-
-.download-card {
-  text-align: center;
-  max-width: 400px;
-  width: 100%;
+.label { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); margin: 0 0 18px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 84px); line-height: 0.98; letter-spacing: -0.025em; margin: 0; }
+h1 em { font-style: italic; color: var(--lapis); }
+.sub { font-size: 18px; line-height: 1.5; color: var(--ink-2); margin: 26px 0 0; }
+.bar { margin-top: 20px; width: 180px; height: 2px; background: var(--hair); overflow: hidden; border-radius: 2px; }
+.bar span { display: block; height: 100%; width: 40%; background: var(--lapis); animation: slide 1.1s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 12px; text-decoration: none;
+  padding: 12px 22px 12px 18px; border-radius: 999px; min-width: 196px;
+  font-size: 17px; font-weight: 500; line-height: 1.1;
+  transition: background-color .2s, color .2s, border-color .2s, transform .2s;
 }
-
-.wordmark {
-  font-family: var(--serif);
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--gold);
-  margin-bottom: 32px;
+.btn small { display: block; font-size: 11px; font-weight: 400; opacity: .72; margin-bottom: 2px; }
+.btn--ink { background: var(--ink); color: var(--cream) !important; }
+.btn--ink:hover { background: var(--lapis); }
+.btn--line { border: 1px solid var(--ink); color: var(--ink); }
+.btn--line:hover { background: var(--ink); color: var(--cream) !important; }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; }
+.small { font-size: 13px; color: var(--ink-2); margin: 22px 0 0; }
+.dl-art { position: relative; margin: 0; aspect-ratio: 1080 / 520; border-radius: 4px; overflow: hidden; }
+.dl-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dl-art .colour { opacity: 0; animation: warm 2.4s 0.6s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes warm { to { opacity: 1; } }
+@media (max-width: 860px) {
+  .dl { grid-template-columns: 1fr; min-height: 0; }
+  .dl-art { order: -1; }
 }
-
-.status {
-  font-size: 16px;
-  color: var(--text-2);
-  margin-bottom: 24px;
-}
-
-.spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--line);
-  border-top-color: var(--gold);
-  border-radius: 50%;
-  margin: 0 auto;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.dl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 600;
-  padding: 16px 32px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.dl-btn:hover { opacity: 0.88; }
-
-.dl-btn--ios {
-  background: var(--gold);
-  color: var(--bg);
-}
-
-.dl-btn--android {
-  background: var(--raised);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-
-.footer-text {
-  margin-top: 32px;
-  font-size: 13px;
-  color: var(--text-3);
+@media (prefers-reduced-motion: reduce) {
+  .bar span, .dl-art .colour { animation: none; }
+  .dl-art .colour { opacity: 1; }
 }
 </style>
