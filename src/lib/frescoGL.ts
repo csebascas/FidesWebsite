@@ -116,7 +116,7 @@ void main(){
   vec3 gold = vec3(1., 0.74, 0.32);
   float sp = u_spark*flick;
   col = mix(col, col*vec3(1.05, 0.93, 0.78), halo*0.5*sp);
-  col += gold*(fil*1.1 + bloom*0.32 + halo*0.05)*sp;
+  col += gold*(fil*1.5 + bloom*0.5 + halo*0.08)*sp;
 
   // Fine grain
   col += (hash(floor(p*u_dpr) + fract(u_time)*97.) - 0.5)*0.03;
