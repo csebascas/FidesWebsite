@@ -60,6 +60,14 @@ const routes = [
     },
   },
   {
+    path: '/partner/:token',
+    component: () => import('../views/Partner.vue'),
+    meta: {
+      title: 'Your Fides partner page',
+      description: 'Your invite numbers and earnings.',
+    },
+  },
+  {
     path: '/d/login',
     component: () => import('../views/admin/AdminLogin.vue'),
     meta: {

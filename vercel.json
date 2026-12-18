@@ -19,6 +19,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/partner/:token",
+      "destination": "/api/invite/:token?partner=1"
+    },
+    {
       "source": "/i/:code",
       "destination": "/api/invite/:code?page=1"
     },
@@ -80,6 +84,23 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/partner/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
         }
       ]
     }

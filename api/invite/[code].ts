@@ -73,7 +73,43 @@ async function servePage(req: VercelRequest, res: VercelResponse) {
   res.status(200).send(withInviteMeta(html, title, url));
 }
 
+// GET /api/partner/<token> is rewritten to /api/invite/<token>?partner=1
+// (vercel.json). Read-only partner page data for one private link: counts and
+// money only, never user names or emails. Also here because of the 12-function
+// limit. The token is checked against a stored SHA-256 hash in the database.
+async function servePartner(req: VercelRequest, res: VercelResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const raw = req.query.code;
+  const token = (Array.isArray(raw) ? raw[0] : raw)?.toString().trim().toLowerCase() ?? '';
+  if (!/^[0-9a-f]{64}$/.test(token)) {
+    res.status(404).json({ error: 'not_found' });
+    return;
+  }
+  try {
+    const { data, error } = await getAdminClient().rpc('partner_page', { p_token: token });
+    if (error) {
+      // Before the partner migration is live the function doesn't exist yet.
+      const missing = error.code === 'PGRST202' || error.code === '42883';
+      if (!missing) console.error('partner_page error:', error.code);
+      res.status(missing ? 503 : 500).json({ error: missing ? 'not_ready' : 'server_error' });
+      return;
+    }
+    if (!data) {
+      res.status(404).json({ error: 'not_found' });
+      return;
+    }
+    res.status(200).json(data);
+  } catch {
+    res.status(500).json({ error: 'server_error' });
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === 'GET' && req.query.partner === '1') {
+    await servePartner(req, res);
+    return;
+  }
   if (req.method === 'GET' && req.query.page === '1') {
     await servePage(req, res);
     return;
