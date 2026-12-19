@@ -6,7 +6,7 @@ import PaperShell from '../components/PaperShell.vue'
   <PaperShell>
   <article class="legal">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: July 25, 2026</p>
+    <p class="updated">Last updated: December 19, 2026</p>
 
     <p>
       Fides ("we," "our," or "us") is committed to protecting your privacy.
@@ -62,10 +62,35 @@ import PaperShell from '../components/PaperShell.vue'
       notifications you have opted into.
     </p>
     <p>
-      <strong>Crash and performance data.</strong> We use Google Firebase
-      Crashlytics to collect crash reports and performance diagnostics. This data
-      includes device state at the time of a crash, stack traces, and device
-      identifiers. It is used solely to diagnose and fix bugs.
+      <strong>Crash and performance data.</strong> We use Sentry to collect
+      crash reports and performance diagnostics. A report includes the error and
+      stack trace, the screen you were on, app version, device model and
+      operating system. It is linked to your account ID only, never your name or
+      email. We strip typed text, screenshots and IP addresses before a report
+      is sent. It is used solely to diagnose and fix bugs.
+    </p>
+    <p>
+      <strong>Usage analytics.</strong> We use PostHog and Google Firebase
+      Analytics to understand how the App is used, for example which screens
+      are opened, which lessons are finished and where people stop during
+      setup. Events are linked to your account ID, never your name or email.
+      We do not record your screen, and we never send what you type (prayers,
+      journal entries, notes, questions or searches) to these services.
+    </p>
+    <p>
+      <strong>Email.</strong> We send account emails (such as sign-in codes and
+      password resets) and, if you leave them on, a small number of other
+      emails such as a welcome note and a Sunday letter. You can turn these off
+      in the App or with the unsubscribe link in any of them. Emails are
+      delivered by Resend.
+    </p>
+    <p>
+      <strong>Our website.</strong> When you open an invite or download link on
+      joinfides.com, we record the visit: device type, the browser's user agent,
+      the referring page, the invite code if there is one, and an approximate
+      location (country, region and city) derived from your IP address. We use
+      this to count downloads and to give invite rewards to the right person.
+      The website does not set advertising or tracking cookies.
     </p>
     <p>
       <strong>Local storage.</strong> Certain preferences and cached data
@@ -80,7 +105,10 @@ import PaperShell from '../components/PaperShell.vue'
       <li>To operate AI-powered features such as Disputatio — generating debate responses, converting speech to text and text to speech, and scoring your arguments</li>
       <li>To send push notifications you have opted into (streak reminders, review alerts)</li>
       <li>To process subscriptions and payments (handled by Apple and Google; we do not store payment information)</li>
-      <li>To diagnose crashes and improve App stability via Firebase Crashlytics</li>
+      <li>To diagnose crashes and improve App stability via Sentry</li>
+      <li>To understand how the App is used and improve it, via PostHog and Firebase Analytics</li>
+      <li>To send account emails and, if you leave them on, other emails from Fides</li>
+      <li>To count website visits and downloads and credit invite rewards</li>
       <li>To manage subscription paywalls via Superwall</li>
       <li>To respond to support requests</li>
     </ul>
@@ -113,7 +141,11 @@ import PaperShell from '../components/PaperShell.vue'
       <li><strong>Anthropic</strong> (Claude) — AI processing for the Disputatio debate feature. The argument text you submit during a round is sent to Anthropic to generate the skeptic's replies and score your performance</li>
       <li><strong>OpenAI</strong> — text-to-speech, and where applicable speech-to-text, for Disputatio voice mode</li>
       <li><strong>Apple / Google</strong> — on-device or platform speech recognition when you use voice input, subject to their respective privacy policies</li>
-      <li><strong>Google Firebase</strong> — Crashlytics for crash reporting and diagnostics</li>
+      <li><strong>Sentry</strong> (US) — crash reporting and performance diagnostics</li>
+      <li><strong>PostHog</strong> (US) — product analytics for the App and invite links on our website</li>
+      <li><strong>Google Firebase</strong> — Analytics for app usage</li>
+      <li><strong>Resend</strong> — email delivery</li>
+      <li><strong>Vercel</strong> — hosting for joinfides.com</li>
       <li><strong>Superwall</strong> — paywall presentation and subscription event tracking</li>
       <li><strong>Apple App Store / Google Play Store</strong> — payment processing for subscriptions. We receive confirmation of purchase status but never see or store your payment details</li>
       <li><strong>Expo (EAS)</strong> — push notification delivery via Expo Push Service</li>
@@ -133,7 +165,7 @@ import PaperShell from '../components/PaperShell.vue'
     <h2>6. International Data Transfers</h2>
     <p>
       Your data may be transferred to and processed in the United States, where
-      our infrastructure providers (Supabase, Firebase, Expo) operate. For users
+      our infrastructure providers (Supabase, Sentry, PostHog, Firebase, Expo, Resend, Vercel) operate. For users
       in the EEA/UK, these transfers are protected by Standard Contractual
       Clauses (SCCs) as adopted by the European Commission, or equivalent
       safeguards provided by our processors.
@@ -143,7 +175,7 @@ import PaperShell from '../components/PaperShell.vue'
     <p>
       We retain your account data for as long as your account is active. If you
       delete your account, we will delete your personal data within 30 days.
-      Crash reports are retained for 90 days. Anonymized, aggregated data (e.g.,
+      Crash reports are kept for up to 90 days. Anonymized, aggregated data (e.g.,
       total lesson completions) may be retained indefinitely. We may retain
       certain data longer where required by law (e.g., transaction records for
       tax purposes).
